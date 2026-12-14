@@ -1,0 +1,15 @@
+*.o
+*.a
+/config.*
+/Makefile
+wish
+tktest
+# install dir and packages created by build.sh
+/tk/
+*.tar.xz
+tkConfig.sh
+test-results.log
+test-results-retry.log
+.idea
+# Tcl checked out and built by CI (see .github/workflows/main.yml)
+/tcl-src/
