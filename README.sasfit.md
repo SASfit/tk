@@ -145,5 +145,16 @@ skipped by name with a documented reason before the tests become required.
   warnings with Clang; GCC 15 (C23 by default) and Clang in C23 mode cannot
   compile them. The GCC 14/15 and Clang C23 CI jobs of SASfit/tcl are not
   enabled here yet.
+- **X error exits the application with scalable TrueType fonts (XQuartz)**:
+  for a font without size, e.g. `font actual {-family Geneva}`, Tk 8.4 asks
+  the X server for the best scalable font with pixel size 0
+  (`-apple-geneva-medium-r-normal--0-*-*-*-*-*-iso8859-1`). XQuartz serves
+  the macOS system fonts (`/Library/Fonts`, `system_fonts` in its font path)
+  as scalable X fonts and rejects this request with `BadValue`; Xlib's
+  default error handler then exits the application. Upstream Tk 8.6 has the
+  same code but normally uses Xft instead of core X fonts. This likely
+  affects SASfit on macOS whenever a font family is used without a size. CI
+  avoids it by starting Xvfb without the macOS system fonts; a fix is to be
+  done separately.
 - Further warnings (Clang 18): pointer/integer casts of different size (~45),
   `-Warray-parameter` (10), `-Wsometimes-uninitialized` (5).
