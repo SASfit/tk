@@ -103,10 +103,36 @@ builds Tk on Linux (x86_64, arm64), Windows (x64, ARM64) and macOS (arm64, x86_6
 in release and debug mode, runs a quick test and the full test suite, and
 attaches the packages to releases (tags `v*.*.*`).
 
-The full test suite is not required yet: Xvfb runs without a window manager
-(as in upstream Tk's CI), so tests of window manager features (e.g. `wm
-iconify`) fail. These and other environment dependent failures are to be
-skipped by name with a documented reason before the tests become required.
+The full upstream test suite is **required on all platforms** (8262 to 8696
+tests per platform, of which 926 to 1388 are skipped by the test suite's own
+constraints, e.g. tests for other platforms). Test environment:
+
+- Linux and macOS: Xvfb (1280x1024, 24 bit) **without a window manager**, as
+  in upstream Tk's CI. On Linux the classic X11 core fonts are installed
+  (`xfonts-base`, `xfonts-75dpi`, `xfonts-100dpi`, `xfonts-scalable`), since
+  Tk 8.4 uses only core X fonts (no Xft). On macOS, XQuartz's Xvfb gets only
+  XQuartz's own X11 fonts, without the macOS system fonts (see Known issues).
+- Windows: the runner's desktop session.
+
+Tests that cannot pass in this environment are skipped by name
+(`TK_TEST_SKIP`); the lists and the reason for each test are at the top of
+`.github/workflows/main.yml`. In short:
+
+| Platform | Skipped | Reason |
+|---|---|---|
+| Linux, macOS | 21 `wm`, `unixWm`, `pack`, `place`, `winfo` tests | need a window manager (iconify, stacking order) |
+| Linux, macOS | `unixWm-45.2`, `unixWm-45.4` | current libX11 writes only the flagged fields of `WM_NORMAL_HINTS` |
+| Linux, macOS | `main-3.1` | expects the interactive prompt, stdin is not a terminal in CI |
+| Linux, macOS | `unixfont-8.4`, `-8.6`, `-9.1`, `-9.2` | today's ISO 10646 fonts have glyphs for control characters |
+| Linux, macOS | `focus-5.1` | focus between two applications without window manager; not investigated |
+| Linux | `send-8.16` | X error of a `send` to a non-existent window not handled in time on Ubuntu 22.04; cause not found yet |
+| Windows | `textWind-13.2`, `textWind-13.9`, `winWm-5.1` | hard-coded font metrics, menu bar wrapping (rewritten in upstream 8.6) |
+| Windows ARM64 | `raise-*`, `winfo-4.5`, `winfo-13.4`, `winWm-7.4` | a system window ("Microsoft account") covers the runner's screen |
+
+Failed tests are run once more (`TK_TEST_RETRY_FAILED=1`), because a few tests
+fail randomly on the shared runners (helper processes, selection and
+double-click timing); a test that fails twice fails the job, and unstable
+tests are listed in the log.
 
 ## Known issues
 
@@ -135,5 +161,11 @@ skipped by name with a documented reason before the tests become required.
   affects SASfit on macOS whenever a font family is used without a size. CI
   avoids it by starting Xvfb without the macOS system fonts; a fix is to be
   done separately.
+- **Windows ARM64**: the test process once exited without any message during
+  `grid.test` (release build); 15 runs of `grid.test` and 2 runs of the full
+  suite on the same runner type did not reproduce it. Compare the occasional
+  crash around `stack.test` in SASfit/tcl on the same runners.
+- `focus-5.1` (X11) and `send-8.16` (Ubuntu 22.04) are skipped without a
+  known cause, see `.github/workflows/main.yml`.
 - Further warnings (Clang 18): pointer/integer casts of different size (~45),
   `-Warray-parameter` (10), `-Wsometimes-uninitialized` (5).
