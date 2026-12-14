@@ -1,0 +1,111 @@
+# Tk 8.4 for SASfit
+
+This repository contains **Tk 8.4.20**, the last official release of the
+Tk 8.4 series (June 2013), with the changes required to build it with current
+compilers. It is used by [SASfit](https://sasfit.org)
+([source](https://github.com/SASfit/SASfit)), which still depends on Tcl/Tk
+8.4 and BLT. The original upstream README is in [README](README).
+
+It is the companion of [SASfit/tcl](https://github.com/SASfit/tcl) and follows
+the same goal and rules: build with current compilers (GCC 15, Clang) on
+Linux, macOS and Windows **without changing the behaviour** of Tk. Every change
+is a separate, small commit with an explanation of why it is needed and how it
+was verified.
+
+## Origin of the sources
+
+The initial commit is the official release tarball `tk8.4.20-src.tar.gz`. It
+is identical to the Tk sources imported into the SASfit repository in 2019
+(`saskit/src/tk-8.4.20`, SASfit commit `8a3ed20`). The release tarball differs
+from the upstream tag `core-8-4-20` only by what Tk's `make dist` does: copies
+of `license.terms` in the subdirectories, `doc/man.macros` from Tcl, CRLF line
+endings in some `win/` files, and without repository-only files (`.fossil-settings`,
+`.project`, `.settings`, `doc/tk4.0.ps`, `library/prolog.ps`, `xlib/rgb.txt`).
+
+The changes made in the SASfit repository since then were replayed as
+separate commits with their original authors and dates (`git format-patch
+--relative=saskit/src/tk-8.4.20` and `git am`). SASfit commit `f41e6f2`, which
+only converted the line endings of 10 files in `win/` from CRLF to LF, was
+left out.
+
+## Changes compared to the official Tk 8.4.20
+
+See `git log` for details. In summary:
+
+| Area | Change |
+|---|---|
+| `xlib/X11/X.h`, `win/*.c`, `generic/tkBind.c`, `macosx/tkMacOSXMouseEvent.c` | `ControlMask` renamed to `ControlMaskX11` (collides with a mingw-w64 header), plus the matching define for X11 builds (Linux) |
+| `unix/installManPage` | copy instead of hard link (builds on network shares) |
+| `unix/configure`, `win/configure` | `int main()` in the compiler check |
+| `generic/tk.h`, `generic/tk.decls`, `generic/tkDecls.h`, `generic/tkInt.h`, `generic/*.c` | const correctness for GCC 14 |
+| `generic/tkEntry.c` | variables named `bool` renamed (keyword in C23, GCC 15) |
+| `win/tkWinWm.c` | explicit function pointer cast (GCC 15) |
+| `build.sh`, `test.sh`, `clean.sh`, `.github/` | build, test and packaging scripts, CI |
+
+## Building
+
+Tk needs a **built Tcl source tree** (Tk includes private Tcl headers such as
+`tclInt.h`, and its tests use Tcl's script library):
+
+```sh
+git clone https://github.com/SASfit/tcl.git
+(cd tcl && git checkout v8.4.21-sasfit.5 && sh build.sh release)
+git clone https://github.com/SASfit/tk.git
+cd tk
+TCL_DIR=../tcl sh build.sh release    # TCL_DIR: dir with tclConfig.sh
+xvfb-run -a sh test.sh                # tests need an X server (Linux, macOS)
+```
+
+`build.sh` configures a static build, installs to `./tk` and packs
+`tk-<tag>_<platform>_<arch>_<mode>.tar.xz`. Environment variables: `CC`
+(default `clang`), `CFLAGS` (appended), `TCL_DIR`, `X11_DIR` (prefix of the
+X11 headers and libraries, default on macOS `/opt/X11` from XQuartz),
+`TK_EXTRA_WARNINGS` (warning flags applied at make time only), `TAG_NAME`.
+
+`build.sh` fails if configure selected the `strtod` replacement
+(`-Dstrtod=fixstrtod`): this happens when configure's test programs do not
+compile with the compiler (see below), and would otherwise end in a link
+error against a correctly configured Tcl.
+
+`test.sh` runs the full test suite and fails on any failed test (Tk 8.4's
+`make test` always exits with 0). `TK_TEST_SKIP` skips tests by name,
+`TK_TEST_RETRY_FAILED=1` runs failed tests once more.
+
+### Platforms
+
+- **Linux**: X11 (`libx11-dev`), tests with Xvfb.
+- **macOS**: X11 from XQuartz, as for SASfit's saskit. Tk 8.4's native macOS
+  port (Aqua) is based on Carbon and cannot be built for 64 bit; a Cocoa based
+  Aqua port exists only from Tk 8.5/8.6 on. Tests with XQuartz's Xvfb.
+- **Windows**: MSYS2 with Clang (x64: CLANG64, ARM64: CLANGARM64).
+
+## CI
+
+`.github/workflows/main.yml` builds Tcl (tag `TCL_REF`) and Tk in the same
+job on Linux (x86_64, arm64), Windows (x64, ARM64) and macOS (arm64, x86_64),
+in release and debug mode, runs a quick test and the full test suite, and
+attaches the packages to releases (tags `v*.*.*`).
+
+The full test suite is not required yet: Xvfb runs without a window manager
+(as in upstream Tk's CI), so tests of window manager features (e.g. `wm
+iconify`) fail. These and other environment dependent failures are to be
+skipped by name with a documented reason before the tests become required.
+
+## Known issues
+
+- **configure misdetection with Clang >= 16 and GCC >= 14**: the test
+  programs in `unix/configure` and `win/configure` (autoconf 2.13) use
+  implicit declarations (`exit()` without `<stdlib.h>`), which current
+  compilers reject. configure then concludes, without an error, that the C
+  library is broken (`AC_HEADER_STDC`, `strtod` test) and selects
+  replacements. Until the test programs are fixed as in SASfit/tcl, CI builds
+  Tk on macOS and Windows with
+  `-Wno-error=implicit-function-declaration -Wno-error=implicit-int`; with
+  these flags, Clang 18's configure results are identical to GCC 13's.
+  Linux CI uses Clang 15, which still accepts the old test programs.
+- **K&R function definitions**: about 1500 `-Wdeprecated-non-prototype`
+  warnings with Clang; GCC 15 (C23 by default) and Clang in C23 mode cannot
+  compile them. The GCC 14/15 and Clang C23 CI jobs of SASfit/tcl are not
+  enabled here yet.
+- Further warnings (Clang 18): pointer/integer casts of different size (~45),
+  `-Warray-parameter` (10), `-Wsometimes-uninitialized` (5).

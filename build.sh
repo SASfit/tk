@@ -1,0 +1,116 @@
+#!/bin/sh
+#
+# Configures, builds, installs and packages Tk (static library and wish).
+#
+# Usage: sh build.sh [release|debug] [cfgonly]
+#
+# Tk needs a built Tcl source tree (Tk includes private Tcl headers and
+# its tests use Tcl's script library): TCL_DIR is the directory with the
+# tclConfig.sh of that build, e.g. a checkout of https://github.com/SASfit/tcl
+# where Tcl's build.sh was run (default: ../tcl next to this directory).
+#
+# Environment variables:
+#   CC              compiler (default: clang)
+#   CFLAGS          appended to the default compiler flags
+#   TCL_DIR         directory with tclConfig.sh of the Tcl build
+#   X11_DIR         prefix of the X11 headers and libraries (include/, lib/)
+#                   if configure does not find them (Linux, macOS);
+#                   default on macOS: /opt/X11 (XQuartz) if it exists
+#   TK_EXTRA_WARNINGS  warning flags for compiling only (see below)
+#   TAG_NAME        version string in the package name
+#   PKG_NAME        name of the install dir and package (default: tk)
+
+# abort if anything fails
+set -e
+# show commands
+set -x
+
+# compiler used for building, clang by default (as for Tcl)
+cc_cmd="${CC:-clang}"
+
+uname -a
+for bin in make gcc clang ld ar ranlib windres; do which $bin || true; done
+"$cc_cmd" --version
+
+pkgname="tk"
+[ -z "$PKG_NAME" ] || pkgname="$PKG_NAME"
+mode="$1"
+step="$2"
+[ -z "$mode" ] && mode="$BUILD_MODE" # use env var if empty
+# target architecture of the compiler, e.g. x86_64, aarch64, arm64
+arch="$("$cc_cmd" -dumpmachine | awk -F- '{print $1}')"
+plat="$(uname -s)"
+conf=
+case "$(echo $plat | cut -d_ -f1)" in
+    Linux)   plat=linux;  conf=unix/configure;;
+    Darwin)  plat=macos;  conf=unix/configure;;
+    MINGW64) plat=windows;conf=win/configure;;
+esac
+
+[ -z "$CC" ] || echo "Using CC=$CC"
+[ -z "$CXX" ] || echo "Using CXX=$CXX"
+
+# path of this script
+scriptdir="$(cd "$(dirname "$0")" && pwd -P)"
+# output dir
+outdir="$scriptdir/$pkgname"
+mkdir -p "$outdir"
+
+# the Tcl build to build against
+tcldir="${TCL_DIR:-$scriptdir/../tcl}"
+if [ ! -f "$tcldir/tclConfig.sh" ]; then
+    echo "ERROR: no tclConfig.sh in '$tcldir', build Tcl first and set TCL_DIR"
+    exit 1
+fi
+tcldir="$(cd "$tcldir" && pwd -P)"
+
+# add debug symbols?
+DBG_ARGS=
+if [ "$mode" = "debug" ]; then
+    DBG_ARGS=--enable-symbols
+fi
+
+# X11 location (macOS: XQuartz installs to /opt/X11)
+[ -n "$X11_DIR" ] || [ "$plat" != macos ] || [ ! -d /opt/X11 ] || X11_DIR=/opt/X11
+set --
+if [ -n "$X11_DIR" ] && [ "$plat" != windows ]; then
+    set -- --x-includes="$X11_DIR/include" --x-libraries="$X11_DIR/lib"
+fi
+
+# absolute path, so that the build refers to its source and library
+# directories by absolute paths (tests change the working directory)
+sh "$scriptdir/$conf" --prefix="$outdir" --with-tcl="$tcldir" \
+    --enable-static --disable-shared --enable-64bit --with-pic $DBG_ARGS "$@"
+
+# Guard against a misconfigured build: when configure's test programs fail
+# to compile (e.g. with Clang >= 16 or GCC >= 14), configure wrongly concludes
+# that strtod() is buggy and replaces it by fixstrtod(), which only exists in
+# a Tcl that was misconfigured the same way. Fail early with a clear message
+# instead of a link error (or a silently imprecise build).
+if grep -q 'strtod=fixstrtod' Makefile; then
+    echo "ERROR: configure selected the strtod replacement (fixstrtod)."
+    echo "This indicates failed configure tests, see config.log."
+    exit 1
+fi
+
+# configuration only (e.g. 'sh build.sh release cfgonly'): stop here
+[ "$step" != cfgonly ] || exit 0
+
+# Additional warning flags for compiling only, e.g.
+# TK_EXTRA_WARNINGS=-Werror=old-style-definition; they are appended to
+# CFLAGS_WARNING at make time instead of CFLAGS, because configure would apply
+# them to its test programs too (-Werror makes those fail and leads to a
+# misconfigured build).
+if [ -n "$TK_EXTRA_WARNINGS" ]; then
+    warnflags="$(sed -n 's/^CFLAGS_WARNING[[:space:]]*=[[:space:]]*//p' Makefile)"
+    set -- CFLAGS_WARNING="$warnflags $TK_EXTRA_WARNINGS"
+else
+    set --
+fi
+
+make -j 4 "$@"
+
+make install "$@"
+chmod 755 "$outdir/lib/tkConfig.sh"
+[ -z "$TAG_NAME" ] || ver="-$TAG_NAME"
+tar Jcf "${pkgname}${ver}_${plat}_${arch}_${mode}.tar.xz" "$pkgname"

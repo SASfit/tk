@@ -1,0 +1,237 @@
+name: build & package
+
+# Controls when the action will run.
+on:
+  # Triggers the workflow on push or pull request events but only for the main branch
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+    branches: [main]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A new push to a branch or pull request cancels its still running older
+# run, which frees the scarce runners (at most 5 concurrent macOS jobs on the
+# Free plan). Runs for release tags are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  # Tk is built against this Tcl (https://github.com/SASfit/tcl), built from
+  # source in the same job: Tk includes private Tcl headers (tclInt.h) and
+  # its tests use Tcl's script library, so a source tree is needed.
+  TCL_REPO: SASfit/tcl
+  TCL_REF: v8.4.21-sasfit.5
+
+jobs:
+  Build:
+    strategy:
+      # let the other platforms finish if one fails, for diagnostics
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-22.04
+          - ubuntu-22.04-arm
+          - windows-2022
+          - windows-11-arm
+          - macos-15        # arm64
+          - macos-15-intel  # x86_64
+        mode: [release, debug]
+        # macOS debug packages only for releases (tags): macOS runners are
+        # scarce (at most 5 concurrent jobs on the Free plan); the release
+        # build runs the same build and tests
+        exclude:
+          - os: ${{ github.ref_type != 'tag' && 'macos-15' || 'none' }}
+            mode: debug
+          - os: ${{ github.ref_type != 'tag' && 'macos-15-intel' || 'none' }}
+            mode: debug
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checking out the repo
+        uses: actions/checkout@v6
+
+      - name: Checking out Tcl
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.TCL_REPO }}
+          ref: ${{ env.TCL_REF }}
+          path: tcl-src
+
+      - name: Set TAG_NAME env var
+        # only for tags: branch names can contain '/' (e.g. '3/merge' for
+        # pull requests), which breaks the package file name
+        if: ${{ github.ref_type == 'tag' }}
+        shell: sh
+        run: echo "TAG_NAME=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
+
+      - name: Set PKG_NAME env var
+        shell: sh
+        run: echo "PKG_NAME=tk" >> $GITHUB_ENV
+
+## Windows ##
+
+      - name: Setup MSYS2 in Windows (arm64)
+        if: ${{ matrix.os == 'windows-11-arm' }}
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANGARM64
+          pacboy: |
+            make: diffutils: patch: clang
+
+      - name: Setup MSYS2 in Windows (x86)
+        if: ${{ matrix.os == 'windows-2022' }}
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          pacboy: |
+            make: diffutils: patch: clang
+
+      - name: Building in Windows
+        if: ${{ startsWith(matrix.os, 'windows') }}
+        shell: msys2 {0}
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+          # interim, until Tk's configure test programs are fixed for
+          # Clang >= 16 (see README.sasfit.md), for the Tk build only
+          TK_CFLAGS: -Wno-error=implicit-function-declaration -Wno-error=implicit-int
+        run: |
+          (cd "$(dirname "$(which clang)")" && ln -s clang gcc && ln -s clang++ g++)
+          (cd tcl-src && PKG_NAME=tcl TAG_NAME= sh build.sh)
+          CFLAGS="$TK_CFLAGS" TCL_DIR=tcl-src sh build.sh
+
+## Linux/Ubuntu ##
+
+      - name: Install X11 and Xvfb on Ubuntu
+        if: ${{ startsWith(matrix.os, 'ubuntu') }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-dev xvfb xauth
+          dpkg -l | grep -E ' gcc| clang'
+
+      - name: Building in Linux
+        if: ${{ startsWith(matrix.os, 'ubuntu') }}
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+          # Clang 15 still accepts the old configure test programs
+          CC: clang-15
+          CXX: clang++-15
+        run: |
+          (cd tcl-src && PKG_NAME=tcl TAG_NAME= sh build.sh)
+          TCL_DIR=tcl-src sh build.sh
+
+## macOS ##
+
+      - name: Install XQuartz (X11 and Xvfb) on macOS
+        # Tk 8.4's native macOS port (Aqua) is Carbon based and cannot be
+        # built for 64 bit, so Tk is built for X11, as SASfit does
+        if: ${{ startsWith(matrix.os, 'macos') }}
+        run: |
+          brew install --cask xquartz
+          # sets up /tmp/.X11-unix for the X server (as upstream Tk's CI)
+          sudo /opt/X11/libexec/privileged_startx || true
+
+      - name: Building in macOS
+        if: ${{ startsWith(matrix.os, 'macos') }}
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+          X11_DIR: /opt/X11
+          # interim, until Tk's configure test programs are fixed for
+          # Clang >= 16 (see README.sasfit.md), for the Tk build only
+          TK_CFLAGS: -Wno-error=implicit-function-declaration -Wno-error=implicit-int
+        run: |
+          (cd tcl-src && PKG_NAME=tcl TAG_NAME= sh build.sh)
+          CFLAGS="$TK_CFLAGS" TCL_DIR=tcl-src sh build.sh
+
+## General ##
+
+      - name: Upload log for debugging configure step
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: config-log_${{ matrix.os }}_${{ matrix.mode }}
+          path: config.log
+
+      - name: Start Xvfb (Linux, macOS)
+        # the tests need an X server; no window manager (as upstream Tk's CI)
+        if: ${{ !startsWith(matrix.os, 'windows') }}
+        shell: sh
+        run: |
+          xvfb="$(command -v Xvfb || echo /opt/X11/bin/Xvfb)"
+          "$xvfb" :99 -screen 0 1280x1024x24 -nolisten tcp > xvfb.log 2>&1 &
+          echo "DISPLAY=:99" >> $GITHUB_ENV
+          sleep 3
+          cat xvfb.log
+
+      - name: Quick test (Windows)
+        if: ${{ startsWith(matrix.os, 'windows') }}
+        shell: msys2 {0}
+        run: |
+          WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
+          echo "WISH=$WISH"
+          printf '%s\n' 'set f [open quicktest.txt w]' \
+              'puts $f "Tk [package require Tk] patchlevel $tk_patchLevel, screen [winfo screenwidth .]x[winfo screenheight .]"' \
+              'close $f' 'exit' > quicktest.tcl
+          "$WISH" quicktest.tcl
+          cat quicktest.txt
+
+      - name: Quick test
+        if: ${{ !startsWith(matrix.os, 'windows') }}
+        shell: sh
+        run: |
+          WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
+          echo "WISH=$WISH"
+          echo 'puts "Tk [package require Tk] patchlevel $tk_patchLevel, screen [winfo screenwidth .]x[winfo screenheight .]"; exit' | "$WISH"
+
+## Tests ##
+# The full Tk test suite runs on all platforms; it is not required yet
+# (continue-on-error) until the environment dependent failures are sorted
+# out, see README.sasfit.md.
+
+      - name: Full test suite (Windows)
+        # a hanging test must not block the job for hours
+        timeout-minutes: 30
+        continue-on-error: true
+        if: ${{ startsWith(matrix.os, 'windows') }}
+        shell: msys2 {0}
+        run: sh test.sh
+
+      - name: Full test suite
+        timeout-minutes: 30
+        continue-on-error: true
+        if: ${{ !startsWith(matrix.os, 'windows') }}
+        shell: sh
+        run: sh test.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results_${{ matrix.os }}_${{ matrix.mode }}
+          path: test-results*.log
+
+      - name: Upload package for publishing job
+        uses: actions/upload-artifact@v6
+        with:
+          name: package_${{ matrix.os }}_${{ matrix.mode }}
+          path: |
+              *.tar.xz
+
+  Publish:
+    needs: [Build]
+    runs-on: 'ubuntu-latest'
+    steps:
+      - name: Download package artifacts
+        uses: actions/download-artifact@v7
+        with:
+          pattern: package_*
+          merge-multiple: true
+          path: dist
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: dist/*.tar.xz
