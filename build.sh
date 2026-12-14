@@ -4,15 +4,17 @@
 #
 # Usage: sh build.sh [release|debug] [cfgonly]
 #
-# Tk needs a built Tcl source tree (Tk includes private Tcl headers and
-# its tests use Tcl's script library): TCL_DIR is the directory with the
-# tclConfig.sh of that build, e.g. a checkout of https://github.com/SASfit/tcl
-# where Tcl's build.sh was run (default: ../tcl next to this directory).
+# Tk is built against Tcl: TCL_DIR is the directory with its tclConfig.sh.
+# By default this is the prebuilt release package of
+# https://github.com/SASfit/tcl downloaded by fetch_tcl.sh (tcl-dep/tcl/lib),
+# whose tclConfig.sh also points to the Tcl sources of the same release (Tk
+# includes private Tcl headers and its tests use Tcl's script library).
+# A Tcl build directory (where SASfit/tcl's build.sh was run) works as well.
 #
 # Environment variables:
 #   CC              compiler (default: clang)
 #   CFLAGS          appended to the default compiler flags
-#   TCL_DIR         directory with tclConfig.sh of the Tcl build
+#   TCL_DIR         directory with tclConfig.sh (default: tcl-dep/tcl/lib)
 #   X11_DIR         prefix of the X11 headers and libraries (include/, lib/)
 #                   if configure does not find them (Linux, macOS);
 #                   default on macOS: /opt/X11 (XQuartz) if it exists
@@ -57,9 +59,9 @@ outdir="$scriptdir/$pkgname"
 mkdir -p "$outdir"
 
 # the Tcl build to build against
-tcldir="${TCL_DIR:-$scriptdir/../tcl}"
+tcldir="${TCL_DIR:-$scriptdir/tcl-dep/tcl/lib}"
 if [ ! -f "$tcldir/tclConfig.sh" ]; then
-    echo "ERROR: no tclConfig.sh in '$tcldir', build Tcl first and set TCL_DIR"
+    echo "ERROR: no tclConfig.sh in '$tcldir', run fetch_tcl.sh or set TCL_DIR"
     exit 1
 fi
 tcldir="$(cd "$tcldir" && pwd -P)"

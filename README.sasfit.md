@@ -40,21 +40,38 @@ See `git log` for details. In summary:
 | `generic/tk.h`, `generic/tk.decls`, `generic/tkDecls.h`, `generic/tkInt.h`, `generic/*.c` | const correctness for GCC 14 |
 | `generic/tkEntry.c` | variables named `bool` renamed (keyword in C23, GCC 15) |
 | `win/tkWinWm.c` | explicit function pointer cast (GCC 15) |
-| `build.sh`, `test.sh`, `clean.sh`, `.github/` | build, test and packaging scripts, CI |
+| `build.sh`, `fetch_tcl.sh`, `test.sh`, `clean.sh`, `.github/` | build, test and packaging scripts, CI |
 
 ## Building
 
-Tk needs a **built Tcl source tree** (Tk includes private Tcl headers such as
-`tclInt.h`, and its tests use Tcl's script library):
+Tk is built against the **prebuilt Tcl release package** of
+[SASfit/tcl](https://github.com/SASfit/tcl) for the same platform and build
+mode, which `fetch_tcl.sh` downloads into `tcl-dep/`. Since
+`v8.4.21-sasfit.6` the packages contain, in `tcl/src/`, the parts of the Tcl
+source tree that Tk needs, with the source tree's folder layout: the private
+headers (Tk includes `tclInt.h`), the script library (used by Tk's tests),
+and `doc/man.macros`, `win/cat.c` (used by Tk's Makefiles). The package's
+`tclConfig.sh` points to it (`TCL_SRC_DIR`), and contains the install path of
+the machine that built it; `fetch_tcl.sh` replaces it by the local path (the
+original is kept as `tclConfig.sh.orig`).
 
 ```sh
-git clone https://github.com/SASfit/tcl.git
-(cd tcl && git checkout v8.4.21-sasfit.5 && sh build.sh release)
 git clone https://github.com/SASfit/tk.git
 cd tk
-TCL_DIR=../tcl sh build.sh release    # TCL_DIR: dir with tclConfig.sh
-xvfb-run -a sh test.sh                # tests need an X server (Linux, macOS)
+sh fetch_tcl.sh release      # Tcl release: TCL_REF, default in fetch_tcl.sh
+sh build.sh release          # TCL_DIR defaults to tcl-dep/tcl/lib
+xvfb-run -a sh test.sh       # tests need an X server (Linux, macOS)
 ```
+
+The Tcl release is set in `fetch_tcl.sh` (`TCL_REF`, currently
+`v8.4.21-sasfit.6`; older releases have no `tcl/src/`). A Tcl build
+directory (where SASfit/tcl's `build.sh` was run) can be used instead with
+`TCL_DIR=<dir with tclConfig.sh>`.
+
+Since the Tcl library is linked in statically, `wish` looks for Tcl's script
+library at the path compiled into the Tcl package, which is the one of the
+machine that built it. To run `wish` from the build, set `TCL_LIBRARY`, e.g.
+`TCL_LIBRARY=$PWD/tcl-dep/tcl/lib/tcl8.4` (`make test` sets it itself).
 
 `build.sh` configures a static build, installs to `./tk` and packs
 `tk-<tag>_<platform>_<arch>_<mode>.tar.xz`. Environment variables: `CC`
@@ -81,8 +98,8 @@ error against a correctly configured Tcl.
 
 ## CI
 
-`.github/workflows/main.yml` builds Tcl (tag `TCL_REF`) and Tk in the same
-job on Linux (x86_64, arm64), Windows (x64, ARM64) and macOS (arm64, x86_64),
+`.github/workflows/main.yml` fetches the Tcl release package (see above) and
+builds Tk on Linux (x86_64, arm64), Windows (x64, ARM64) and macOS (arm64, x86_64),
 in release and debug mode, runs a quick test and the full test suite, and
 attaches the packages to releases (tags `v*.*.*`).
 

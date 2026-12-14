@@ -11,5 +11,5 @@ tkConfig.sh
 test-results.log
 test-results-retry.log
 .idea
-# Tcl checked out and built by CI (see .github/workflows/main.yml)
-/tcl-src/
+# Tcl package and sources downloaded by fetch_tcl.sh
+/tcl-dep/

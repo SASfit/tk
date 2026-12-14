@@ -19,12 +19,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
-env:
-  # Tk is built against this Tcl (https://github.com/SASfit/tcl), built from
-  # source in the same job: Tk includes private Tcl headers (tclInt.h) and
-  # its tests use Tcl's script library, so a source tree is needed.
-  TCL_REPO: SASfit/tcl
-  TCL_REF: v8.4.21-sasfit.5
+# Tk is built against the prebuilt release package of SASfit/tcl for the
+# same platform and build mode (it includes the private headers and the
+# script library that Tk needs); see fetch_tcl.sh, which also sets the Tcl
+# release (TCL_REF).
 
 jobs:
   Build:
@@ -53,13 +51,6 @@ jobs:
       - name: Checking out the repo
         uses: actions/checkout@v6
 
-      - name: Checking out Tcl
-        uses: actions/checkout@v6
-        with:
-          repository: ${{ env.TCL_REPO }}
-          ref: ${{ env.TCL_REF }}
-          path: tcl-src
-
       - name: Set TAG_NAME env var
         # only for tags: branch names can contain '/' (e.g. '3/merge' for
         # pull requests), which breaks the package file name
@@ -79,7 +70,7 @@ jobs:
         with:
           msystem: CLANGARM64
           pacboy: |
-            make: diffutils: patch: clang
+            make: diffutils: patch: curl: xz: clang
 
       - name: Setup MSYS2 in Windows (x86)
         if: ${{ matrix.os == 'windows-2022' }}
@@ -87,7 +78,7 @@ jobs:
         with:
           msystem: CLANG64
           pacboy: |
-            make: diffutils: patch: clang
+            make: diffutils: patch: curl: xz: clang
 
       - name: Building in Windows
         if: ${{ startsWith(matrix.os, 'windows') }}
@@ -99,8 +90,8 @@ jobs:
           TK_CFLAGS: -Wno-error=implicit-function-declaration -Wno-error=implicit-int
         run: |
           (cd "$(dirname "$(which clang)")" && ln -s clang gcc && ln -s clang++ g++)
-          (cd tcl-src && PKG_NAME=tcl TAG_NAME= sh build.sh)
-          CFLAGS="$TK_CFLAGS" TCL_DIR=tcl-src sh build.sh
+          sh fetch_tcl.sh
+          CFLAGS="$TK_CFLAGS" sh build.sh
 
 ## Linux/Ubuntu ##
 
@@ -119,8 +110,8 @@ jobs:
           CC: clang-15
           CXX: clang++-15
         run: |
-          (cd tcl-src && PKG_NAME=tcl TAG_NAME= sh build.sh)
-          TCL_DIR=tcl-src sh build.sh
+          sh fetch_tcl.sh
+          sh build.sh
 
 ## macOS ##
 
@@ -142,8 +133,8 @@ jobs:
           # Clang >= 16 (see README.sasfit.md), for the Tk build only
           TK_CFLAGS: -Wno-error=implicit-function-declaration -Wno-error=implicit-int
         run: |
-          (cd tcl-src && PKG_NAME=tcl TAG_NAME= sh build.sh)
-          CFLAGS="$TK_CFLAGS" TCL_DIR=tcl-src sh build.sh
+          sh fetch_tcl.sh
+          CFLAGS="$TK_CFLAGS" sh build.sh
 
 ## General ##
 
@@ -173,9 +164,9 @@ jobs:
         run: |
           WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
           echo "WISH=$WISH"
-          # On Windows, Tcl looks for its script library relative to the
-          # executable (here tk/lib/tcl8.4), but Tcl is installed separately
-          export TCL_LIBRARY="$(cygpath -m "$PWD/tcl-src/tcl/lib/tcl8.4")"
+          # Tcl's script library from the Tcl package: its compiled-in path is
+          # the one of the machine that built the package
+          export TCL_LIBRARY="$(cygpath -m "$PWD/tcl-dep/tcl/lib/tcl8.4")"
           printf '%s\n' 'set f [open quicktest.txt w]' \
               'puts $f "Tk [package require Tk] patchlevel $tk_patchLevel, screen [winfo screenwidth .]x[winfo screenheight .]"' \
               'close $f' 'exit' > quicktest.tcl
@@ -189,6 +180,8 @@ jobs:
         run: |
           WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
           echo "WISH=$WISH"
+          # Tcl's script library from the Tcl package (see above)
+          export TCL_LIBRARY="$PWD/tcl-dep/tcl/lib/tcl8.4"
           echo 'puts "Tk [package require Tk] patchlevel $tk_patchLevel, screen [winfo screenwidth .]x[winfo screenheight .]"; exit' | "$WISH"
 
 ## Tests ##
