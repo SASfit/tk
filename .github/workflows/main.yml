@@ -167,10 +167,15 @@ jobs:
 
       - name: Quick test (Windows)
         if: ${{ startsWith(matrix.os, 'windows') }}
+        # wish reports errors in a message box, which would wait forever
+        timeout-minutes: 2
         shell: msys2 {0}
         run: |
           WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
           echo "WISH=$WISH"
+          # On Windows, Tcl looks for its script library relative to the
+          # executable (here tk/lib/tcl8.4), but Tcl is installed separately
+          export TCL_LIBRARY="$(cygpath -m "$PWD/tcl-src/tcl/lib/tcl8.4")"
           printf '%s\n' 'set f [open quicktest.txt w]' \
               'puts $f "Tk [package require Tk] patchlevel $tk_patchLevel, screen [winfo screenwidth .]x[winfo screenheight .]"' \
               'close $f' 'exit' > quicktest.tcl
@@ -179,6 +184,7 @@ jobs:
 
       - name: Quick test
         if: ${{ !startsWith(matrix.os, 'windows') }}
+        timeout-minutes: 2
         shell: sh
         run: |
           WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
