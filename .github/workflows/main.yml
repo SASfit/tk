@@ -99,7 +99,8 @@ jobs:
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libx11-dev xvfb xauth
+          sudo apt-get install -y --no-install-recommends libx11-dev xvfb xauth \
+              xfonts-base xfonts-75dpi xfonts-100dpi xfonts-scalable
           dpkg -l | grep -E ' gcc| clang'
 
       - name: Building in Linux
@@ -146,12 +147,24 @@ jobs:
           path: config.log
 
       - name: Start Xvfb (Linux, macOS)
-        # the tests need an X server; no window manager (as upstream Tk's CI)
+        # The tests need an X server; Xvfb runs without a window manager (as
+        # in upstream Tk's CI). On macOS, XQuartz's Xvfb gets only XQuartz's
+        # own X11 fonts (as installed on Linux): with the macOS system
+        # TrueType fonts in the font path, Tk 8.4 asks for scalable fonts with
+        # pixel size 0, which this X server rejects (BadValue), and the test
+        # process exits (known issue, see README.sasfit.md).
         if: ${{ !startsWith(matrix.os, 'windows') }}
         shell: sh
         run: |
-          xvfb="$(command -v Xvfb || echo /opt/X11/bin/Xvfb)"
-          "$xvfb" :99 -screen 0 1280x1024x24 -nolisten tcp > xvfb.log 2>&1 &
+          if [ -x /opt/X11/bin/Xvfb ]; then
+            xvfb=/opt/X11/bin/Xvfb
+            f=/opt/X11/share/fonts
+            set -- -fp "$f/misc/,$f/Type1/,$f/75dpi/:unscaled,$f/100dpi/:unscaled,$f/75dpi/,$f/100dpi/,built-ins"
+          else
+            xvfb=Xvfb
+            set --
+          fi
+          "$xvfb" :99 -screen 0 1280x1024x24 -nolisten tcp "$@" > xvfb.log 2>&1 &
           echo "DISPLAY=:99" >> $GITHUB_ENV
           sleep 3
           cat xvfb.log
