@@ -40,17 +40,16 @@ env:
   #     and non-Latin characters to be drawn as substitutes ('\x01'); the
   #     ISO 10646 Courier fonts of current X11 font packages have glyphs for
   #     them (upstream 8.6: 'nonPortable', resp. only without Xft)
-  SKIP_X11: >-
-    focus-5.1 main-3.1 unixWm-45.2 unixWm-45.4
-    unixfont-8.4 unixfont-8.6 unixfont-9.1 unixfont-9.2
-  # Linux (Ubuntu 22.04) only:
   #   send-8.16: expects the X error for a send to a non-existent comm window
-  #     to give 'no application named "bogus"'; here the error is not handled
-  #     within Tk's 2 s timeout, and Tk reports 'target application died'.
-  #     Cause not found yet (passes on macOS and on Ubuntu 24.04, and the
-  #     window id used by the test does not exist on this X server).
-  SKIP_X11_LINUX: >-
-    send-8.16
+  #     to give 'no application named "bogus"'; instead the error is not
+  #     handled within Tk's 2 s timeout, and Tk reports 'target application
+  #     died'. Fails on Ubuntu 22.04 in every run, on macOS (XQuartz, with
+  #     twm) in some runs (1 of 4, also on retry); passed on Ubuntu 24.04.
+  #     Cause not found yet (the window id used by the test does not exist
+  #     on the Ubuntu X server).
+  SKIP_X11: >-
+    focus-5.1 main-3.1 send-8.16 unixWm-45.2 unixWm-45.4
+    unixfont-8.4 unixfont-8.6 unixfont-9.1 unixfont-9.2
   # Windows:
   #   textWind-13.2, textWind-13.9: expected positions assume the metrics of
   #     the authors' 'fixed' font (upstream 8.6 computes them from the font)
@@ -277,9 +276,8 @@ jobs:
         if: ${{ !startsWith(matrix.os, 'windows') }}
         env:
           TK_TEST_RETRY_FAILED: 1
-          SKIP_OS: ${{ startsWith(matrix.os, 'ubuntu') && env.SKIP_X11_LINUX || '' }}
         shell: sh
-        run: TK_TEST_SKIP="$SKIP_X11 $SKIP_OS" sh test.sh
+        run: TK_TEST_SKIP="$SKIP_X11" sh test.sh
 
       - name: Regression test with the macOS system fonts (macOS)
         # The full test suite uses an Xvfb with only XQuartz's own X11 fonts.
