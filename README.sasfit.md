@@ -42,8 +42,10 @@ See `git log` for details. In summary:
 | `win/tkWinWm.c` | explicit function pointer cast (GCC 15) |
 | `unix/configure`, `unix/tcl.m4` | test programs fixed for GCC ≥ 14, Clang ≥ 16, C23 (see below) |
 | `unix/tkUnixFont.c` | an X error when opening a font no longer exits the application (XQuartz; backport from 8.6, see below) |
+| `generic/*.c`, `unix/*.c`, `win/*.c`, `xlib/*.c` | K&R function definitions converted to ANSI C prototypes (see below) |
+| `unix/tkUnixEvent.c`, `unix/tkUnixSelect.c` | function pointer types with parameters (`()` means `(void)` in C23) |
 | `tests/sasfit-*.test` | additional regression tests |
-| `build.sh`, `fetch_tcl.sh`, `test.sh`, `clean.sh`, `.github/` | build, test and packaging scripts, CI |
+| `build.sh`, `fetch_tcl.sh`, `test.sh`, `clean.sh`, `tools/knr2ansi.py`, `.github/` | build, test and packaging scripts, CI |
 
 ### Silent misconfiguration with modern compilers (fixed)
 
@@ -108,6 +110,57 @@ against XQuartz's Xvfb with its default font path; without the fix it
 failed there in most, but not all runs. With the fonts of a typical Linux X
 server it passes either way.
 
+### K&R function definitions (converted)
+
+C23 removed function definitions in the old K&R style
+(`Tk_Foo(interp, objc) Tcl_Interp *interp; int objc; { ... }`), and GCC 15
+compiles C23 by default; Clang warns about them (about 1500
+`-Wdeprecated-non-prototype` warnings). All 1937 K&R definitions in the
+files that are built were converted to ANSI C prototypes in the style of
+Tk 8.5/8.6, with `tools/knr2ansi.py` (the script used for SASfit/tcl), except
+4 definitions converted by hand (listed in the script). The parameter
+declaration lines and their comments are kept; a declaration of several
+parameters (`int x, y;`) becomes one line per parameter.
+
+Not converted, because they are not built on any platform used here and
+could therefore not be verified: `unix/tkUnixDialog.c` (Tk 8.4 implements
+its dialogs on Unix in Tcl) and `macosx/*.c` (the Carbon based Aqua port,
+see Platforms).
+
+In C23, `()` in a function type means `(void)`. Two casts relied on the old
+meaning and were given their parameter types (`unix/tkUnixEvent.c`: SIGPIPE
+handler, as in Tk 8.5/8.6; `unix/tkUnixSelect.c`: `Tk_ErrorProc *`).
+With these changes Tk builds in C23 mode (`-std=gnu2x`) with Clang on
+Linux, macOS and Windows (CI checks it on Linux, see CI).
+
+Verification: Tk was built before and after the conversion and the machine
+code of every object file was compared (`objdump -d`): GCC 13 and Clang 18
+on Linux x86_64, Clang 15 on Linux x86_64 and arm64, Apple Clang on macOS
+arm64 and x86_64, MSYS2 Clang on Windows x64 and ARM64, each in release and
+debug mode (macOS arm64 debug only in part: no runner was available for the
+final check, see PR #9). The code is identical, except for these expected
+differences:
+
+- GCC (x86_64) no longer sets `%al`/`%eax` before calls of functions that
+  now have a prototype (the number of vector registers, which the x86-64
+  calling convention passes only for functions without prototype),
+- debug builds: different line numbers in `assert()` calls in
+  `tkCanvUtil.c` (a declaration of several parameters now takes several
+  lines),
+- debug builds, GIF writer (`tkImgGIF.c`): an `int` or `unsigned char`
+  argument is passed or loaded in a slightly different way with the same
+  value (GCC 13 x86_64, Clang 15 arm64, MSYS2 Clang x64; the prototype
+  converts it to the parameter type), and GCC 13 release: one store moved
+  across an instruction that is no longer generated.
+
+One definition did not match its prototype: `FreeID(WORD)` in
+`win/tkWinMenu.c` (a K&R parameter of a type narrower than `int` is passed
+as `int`, Clang's `-Wknr-promoted-parameter`); now it does, and its code is
+unchanged.
+
+The full test suite passes on all platforms. CI keeps K&R definitions out
+(see CI).
+
 ## Building
 
 Tk is built against the **prebuilt Tcl release package** of
@@ -158,7 +211,9 @@ machine that built it. To run `wish` from the build, set `TCL_LIBRARY`, e.g.
 `tk-<tag>_<platform>_<arch>_<mode>.tar.xz`. Environment variables: `CC`
 (default `clang`), `CFLAGS` (appended), `TCL_DIR`, `X11_DIR` (prefix of the
 X11 headers and libraries, default on macOS `/opt/X11` from XQuartz),
-`TK_EXTRA_WARNINGS` (warning flags applied at make time only), `TAG_NAME`.
+`TK_EXTRA_WARNINGS` (warning flags applied at make time only, e.g.
+`-Werror=old-style-definition`; in `CFLAGS`, `-Werror` would make
+configure's test programs fail), `TAG_NAME`.
 
 `build.sh` fails if configure selected the `strtod` replacement
 (`-Dstrtod=fixstrtod`): this happens when configure's test programs do not
@@ -183,6 +238,15 @@ error against a correctly configured Tcl.
 builds Tk on Linux (x86_64, arm64), Windows (x64, ARM64) and macOS (arm64, x86_64),
 in release and debug mode, runs a quick test and the full test suite, and
 attaches the packages to releases (tags `v*.*.*`).
+
+K&R function definitions must not come back: all Clang builds of the
+`Build` job treat `-Wdeprecated-non-prototype` as an error. Two further jobs
+build Tk and run the full test suite on Linux, without publishing packages,
+and are required for a release:
+
+- `Compilers`: GCC 14 and GCC 15 (Docker images `gcc:14`, `gcc:15`; GCC 15
+  compiles C23 by default), with `-Werror=old-style-definition`,
+- `Clang-C23`: Clang 18 in C23 mode (`-std=gnu2x`).
 
 The full upstream test suite is **required on all platforms** (8262 to 8696
 tests per platform, of which 926 to 1388 are skipped by the test suite's own
@@ -233,10 +297,6 @@ tests are listed in the log.
 
 ## Known issues
 
-- **K&R function definitions**: about 1500 `-Wdeprecated-non-prototype`
-  warnings with Clang; GCC 15 (C23 by default) and Clang in C23 mode cannot
-  compile them. The GCC 14/15 and Clang C23 CI jobs of SASfit/tcl are not
-  enabled here yet.
 - **Windows ARM64**: the test process once exited without any message during
   `grid.test` (release build); 15 runs of `grid.test` and 2 runs of the full
   suite on the same runner type did not reproduce it. Compare the occasional
@@ -244,4 +304,5 @@ tests are listed in the log.
 - `focus-5.1` and `send-8.16` (X11) are skipped without a
   known cause, see `.github/workflows/main.yml`.
 - Further warnings (Clang 18): pointer/integer casts of different size (~45),
-  `-Warray-parameter` (10), `-Wsometimes-uninitialized` (5).
+  `-Warray-parameter` (10; with GCC since the K&R conversion as well, it
+  checks only definitions with prototypes), `-Wsometimes-uninitialized` (5).
