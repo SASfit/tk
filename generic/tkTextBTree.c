@@ -208,8 +208,8 @@ Tk_SegType tkTextToggleOffType = {
  */
 
 TkTextBTree
-TkBTreeCreate(textPtr)
-    TkText *textPtr;
+TkBTreeCreate(
+    TkText *textPtr)
 {
     register BTree *treePtr;
     register Node *rootPtr;
@@ -279,8 +279,8 @@ TkBTreeCreate(textPtr)
  */
 
 void
-TkBTreeDestroy(tree)
-    TkTextBTree tree;			/* Pointer to tree to delete. */ 
+TkBTreeDestroy(
+    TkTextBTree tree)			/* Pointer to tree to delete. */ 
 {
     BTree *treePtr = (BTree *) tree;
 
@@ -306,8 +306,8 @@ TkBTreeDestroy(tree)
  */
 
 static void
-DestroyNode(nodePtr)
-    register Node *nodePtr;
+DestroyNode(
+    register Node *nodePtr)
 {
     if (nodePtr->level == 0) {
 	TkTextLine *linePtr;
@@ -354,8 +354,8 @@ DestroyNode(nodePtr)
  */
 
 static void
-DeleteSummaries(summaryPtr)
-    register Summary *summaryPtr;	/* First in list of node's tag
+DeleteSummaries(
+    register Summary *summaryPtr)	/* First in list of node's tag
 					 * summaries. */
 {
     register Summary *nextPtr;
@@ -385,13 +385,13 @@ DeleteSummaries(summaryPtr)
  */
 
 void
-TkBTreeInsertChars(indexPtr, string)
-    register TkTextIndex *indexPtr;	/* Indicates where to insert text.
+TkBTreeInsertChars(
+    register TkTextIndex *indexPtr,	/* Indicates where to insert text.
 					 * When the procedure returns, this
 					 * index is no longer valid because
 					 * of changes to the segment
 					 * structure. */
-    CONST char *string;			/* Pointer to bytes to insert (may
+    CONST char *string)			/* Pointer to bytes to insert (may
 					 * contain newlines, must be null-
 					 * terminated). */
 {
@@ -526,8 +526,8 @@ TkBTreeInsertChars(indexPtr, string)
  */
 
 static TkTextSegment *
-SplitSeg(indexPtr)
-    TkTextIndex *indexPtr;		/* Index identifying position
+SplitSeg(
+    TkTextIndex *indexPtr)		/* Index identifying position
 					 * at which to split a segment. */
 {
     TkTextSegment *prevPtr, *segPtr;
@@ -577,8 +577,8 @@ SplitSeg(indexPtr)
  */
 
 static void
-CleanupLine(linePtr)
-    TkTextLine *linePtr;		/* Line to be cleaned up. */
+CleanupLine(
+    TkTextLine *linePtr)		/* Line to be cleaned up. */
 {
     TkTextSegment *segPtr, **prevPtrPtr;
     int anyChanges;
@@ -634,10 +634,10 @@ CleanupLine(linePtr)
  */
 
 void
-TkBTreeDeleteChars(index1Ptr, index2Ptr)
-    register TkTextIndex *index1Ptr;	/* Indicates first character that is
+TkBTreeDeleteChars(
+    register TkTextIndex *index1Ptr,	/* Indicates first character that is
 					 * to be deleted. */
-    register TkTextIndex *index2Ptr;	/* Indicates character just after the
+    register TkTextIndex *index2Ptr)	/* Indicates character just after the
 					 * last one that is to be deleted. */
 {
     TkTextSegment *prevPtr;		/* The segment just before the start
@@ -815,9 +815,9 @@ TkBTreeDeleteChars(index1Ptr, index2Ptr)
  */
 
 TkTextLine *
-TkBTreeFindLine(tree, line)
-    TkTextBTree tree;			/* B-tree in which to find line. */
-    int line;				/* Index of desired line. */
+TkBTreeFindLine(
+    TkTextBTree tree,			/* B-tree in which to find line. */
+    int line)				/* Index of desired line. */
 {
     BTree *treePtr = (BTree *) tree;
     register Node *nodePtr;
@@ -880,8 +880,8 @@ TkBTreeFindLine(tree, line)
  */
 
 TkTextLine *
-TkBTreeNextLine(linePtr)
-    register TkTextLine *linePtr;	/* Pointer to existing line in
+TkBTreeNextLine(
+    register TkTextLine *linePtr)	/* Pointer to existing line in
 					 * B-tree. */
 {
     register Node *nodePtr;
@@ -931,8 +931,8 @@ TkBTreeNextLine(linePtr)
  */
 
 TkTextLine *
-TkBTreePreviousLine(linePtr)
-    register TkTextLine *linePtr;	/* Pointer to existing line in
+TkBTreePreviousLine(
+    register TkTextLine *linePtr)	/* Pointer to existing line in
 					 * B-tree. */
 {
     register Node *nodePtr;
@@ -1002,8 +1002,8 @@ TkBTreePreviousLine(linePtr)
  */
 
 int
-TkBTreeLineIndex(linePtr)
-    TkTextLine *linePtr;		/* Pointer to existing line in
+TkBTreeLineIndex(
+    TkTextLine *linePtr)		/* Pointer to existing line in
 					 * B-tree. */
 {
     register TkTextLine *linePtr2;
@@ -1063,11 +1063,11 @@ TkBTreeLineIndex(linePtr)
 
 	/* ARGSUSED */
 void
-TkBTreeLinkSegment(segPtr, indexPtr)
-    TkTextSegment *segPtr;	/* Pointer to new segment to be added to
+TkBTreeLinkSegment(
+    TkTextSegment *segPtr,	/* Pointer to new segment to be added to
 				 * B-tree.  Should be completely initialized
 				 * by caller except for nextPtr field. */
-    TkTextIndex *indexPtr;	/* Where to add segment:  it gets linked
+    TkTextIndex *indexPtr)	/* Where to add segment:  it gets linked
 				 * in just before the segment indicated
 				 * here. */
 {
@@ -1106,10 +1106,10 @@ TkBTreeLinkSegment(segPtr, indexPtr)
 
 	/* ARGSUSED */
 void
-TkBTreeUnlinkSegment(tree, segPtr, linePtr)
-    TkTextBTree tree;			/* Tree containing segment. */
-    TkTextSegment *segPtr;		/* Segment to be unlinked. */
-    TkTextLine *linePtr;		/* Line that currently contains
+TkBTreeUnlinkSegment(
+    TkTextBTree tree,			/* Tree containing segment. */
+    TkTextSegment *segPtr,		/* Segment to be unlinked. */
+    TkTextLine *linePtr)		/* Line that currently contains
 					 * segment. */
 {
     register TkTextSegment *prevPtr;
@@ -1149,13 +1149,13 @@ TkBTreeUnlinkSegment(tree, segPtr, linePtr)
  */
 
 void
-TkBTreeTag(index1Ptr, index2Ptr, tagPtr, add)
-    register TkTextIndex *index1Ptr;	/* Indicates first character in
+TkBTreeTag(
+    register TkTextIndex *index1Ptr,	/* Indicates first character in
 					 * range. */
-    register TkTextIndex *index2Ptr;	/* Indicates character just after the
+    register TkTextIndex *index2Ptr,	/* Indicates character just after the
 					 * last one in range. */
-    TkTextTag *tagPtr;			/* Tag to add or remove. */
-    int add;				/* One means add tag to the given
+    TkTextTag *tagPtr,			/* Tag to add or remove. */
+    int add)				/* One means add tag to the given
 					 * range of characters;  zero means
 					 * remove the tag from the range. */
 {
@@ -1293,11 +1293,11 @@ TkBTreeTag(index1Ptr, index2Ptr, tagPtr, add)
  */
 
 static void
-ChangeNodeToggleCount(nodePtr, tagPtr, delta)
-    register Node *nodePtr;		/* Node whose toggle count for a tag
+ChangeNodeToggleCount(
+    register Node *nodePtr,		/* Node whose toggle count for a tag
 					 * must be changed. */
-    TkTextTag *tagPtr;			/* Information about tag. */
-    int delta;				/* Amount to add to current toggle
+    TkTextTag *tagPtr,			/* Information about tag. */
+    int delta)				/* Amount to add to current toggle
 					 * count for tag (may be negative). */
 {
     register Summary *summaryPtr, *prevPtr;
@@ -1476,10 +1476,10 @@ ChangeNodeToggleCount(nodePtr, tagPtr, delta)
  */
 
 static TkTextSegment *
-FindTagStart(tree, tagPtr, indexPtr)
-    TkTextBTree tree;			/* Tree to search within */
-    TkTextTag *tagPtr;			/* Tag to search for. */
-    TkTextIndex *indexPtr;		/* Return - index information */
+FindTagStart(
+    TkTextBTree tree,			/* Tree to search within */
+    TkTextTag *tagPtr,			/* Tag to search for. */
+    TkTextIndex *indexPtr)		/* Return - index information */
 {
     register Node *nodePtr;
     register TkTextLine *linePtr;
@@ -1556,10 +1556,10 @@ FindTagStart(tree, tagPtr, indexPtr)
  */
 
 static TkTextSegment *
-FindTagEnd(tree, tagPtr, indexPtr)
-    TkTextBTree tree;			/* Tree to search within */
-    TkTextTag *tagPtr;			/* Tag to search for. */
-    TkTextIndex *indexPtr;		/* Return - index information */
+FindTagEnd(
+    TkTextBTree tree,			/* Tree to search within */
+    TkTextTag *tagPtr,			/* Tag to search for. */
+    TkTextIndex *indexPtr)		/* Return - index information */
 {
     register Node *nodePtr, *lastNodePtr;
     register TkTextLine *linePtr ,*lastLinePtr;
@@ -1645,16 +1645,16 @@ FindTagEnd(tree, tagPtr, indexPtr)
  */
 
 void
-TkBTreeStartSearch(index1Ptr, index2Ptr, tagPtr, searchPtr)
-    TkTextIndex *index1Ptr;		/* Search starts here.  Tag toggles
+TkBTreeStartSearch(
+    TkTextIndex *index1Ptr,		/* Search starts here.  Tag toggles
 					 * at this position will not be
 					 * returned. */
-    TkTextIndex *index2Ptr;		/* Search stops here.  Tag toggles
+    TkTextIndex *index2Ptr,		/* Search stops here.  Tag toggles
 					 * at this position *will* be
 					 * returned. */
-    TkTextTag *tagPtr;			/* Tag to search for.  NULL means
+    TkTextTag *tagPtr,			/* Tag to search for.  NULL means
 					 * search for any tag. */
-    register TkTextSearch *searchPtr;	/* Where to store information about
+    register TkTextSearch *searchPtr)	/* Where to store information about
 					 * search's progress. */
 {
     int offset;
@@ -1742,16 +1742,16 @@ TkBTreeStartSearch(index1Ptr, index2Ptr, tagPtr, searchPtr)
  */
 
 void
-TkBTreeStartSearchBack(index1Ptr, index2Ptr, tagPtr, searchPtr)
-    TkTextIndex *index1Ptr;		/* Search starts here.  Tag toggles
+TkBTreeStartSearchBack(
+    TkTextIndex *index1Ptr,		/* Search starts here.  Tag toggles
 					 * at this position will not be
 					 * returned. */
-    TkTextIndex *index2Ptr;		/* Search stops here.  Tag toggles
+    TkTextIndex *index2Ptr,		/* Search stops here.  Tag toggles
 					 * at this position *will* be
 					 * returned. */
-    TkTextTag *tagPtr;			/* Tag to search for.  NULL means
+    TkTextTag *tagPtr,			/* Tag to search for.  NULL means
 					 * search for any tag. */
-    register TkTextSearch *searchPtr;	/* Where to store information about
+    register TkTextSearch *searchPtr)	/* Where to store information about
 					 * search's progress. */
 {
     int offset;
@@ -1849,8 +1849,8 @@ TkBTreeStartSearchBack(index1Ptr, index2Ptr, tagPtr, searchPtr)
  */
 
 int
-TkBTreeNextTag(searchPtr)
-    register TkTextSearch *searchPtr;	/* Information about search in
+TkBTreeNextTag(
+    register TkTextSearch *searchPtr)	/* Information about search in
 					 * progress;  must have been set up by
 					 * call to TkBTreeStartSearch. */
 {
@@ -2011,8 +2011,8 @@ TkBTreeNextTag(searchPtr)
  */
 
 int
-TkBTreePrevTag(searchPtr)
-    register TkTextSearch *searchPtr;	/* Information about search in
+TkBTreePrevTag(
+    register TkTextSearch *searchPtr)	/* Information about search in
 					 * progress;  must have been set up by
 					 * call to TkBTreeStartSearch. */
 {
@@ -2220,10 +2220,10 @@ TkBTreePrevTag(searchPtr)
  */
 
 int
-TkBTreeCharTagged(indexPtr, tagPtr)
-    TkTextIndex *indexPtr;		/* Indicates a character position at
+TkBTreeCharTagged(
+    TkTextIndex *indexPtr,		/* Indicates a character position at
 					 * which to check for a tag. */
-    TkTextTag *tagPtr;			/* Tag of interest. */
+    TkTextTag *tagPtr)			/* Tag of interest. */
 {
     register Node *nodePtr;
     register TkTextLine *siblingLinePtr;
@@ -2332,10 +2332,10 @@ TkBTreeCharTagged(indexPtr, tagPtr)
 
 	/* ARGSUSED */
 TkTextTag **
-TkBTreeGetTags(indexPtr, numTagsPtr)
-    TkTextIndex *indexPtr;	/* Indicates a particular position in
+TkBTreeGetTags(
+    TkTextIndex *indexPtr,	/* Indicates a particular position in
 				 * the B-tree. */
-    int *numTagsPtr;		/* Store number of tags found at this
+    int *numTagsPtr)		/* Store number of tags found at this
 				 * location. */
 {
     register Node *nodePtr;
@@ -2448,9 +2448,9 @@ TkBTreeGetTags(indexPtr, numTagsPtr)
 
 	/* ARGSUSED */
 int
-TkTextIsElided(textPtr, indexPtr)
-    TkText *textPtr;		/* Overall information about text widget. */
-    TkTextIndex *indexPtr;	/* The character in the text for which
+TkTextIsElided(
+    TkText *textPtr,		/* Overall information about text widget. */
+    TkTextIndex *indexPtr)	/* The character in the text for which
 				 * display information is wanted. */
 {
 #define LOTSA_TAGS 1000
@@ -2593,10 +2593,10 @@ TkTextIsElided(textPtr, indexPtr)
  */
 
 static void
-IncCount(tagPtr, inc, tagInfoPtr)
-    TkTextTag *tagPtr;		/* Handle for tag. */
-    int inc;			/* Amount by which to increment tag count. */
-    TagInfo *tagInfoPtr;	/* Holds cumulative information about tags;
+IncCount(
+    TkTextTag *tagPtr,		/* Handle for tag. */
+    int inc,			/* Amount by which to increment tag count. */
+    TagInfo *tagInfoPtr)	/* Holds cumulative information about tags;
 				 * increment count here. */
 {
     register TkTextTag **tagPtrPtr;
@@ -2659,8 +2659,8 @@ IncCount(tagPtr, inc, tagInfoPtr)
  */
 
 void
-TkBTreeCheck(tree)
-    TkTextBTree tree;		/* Tree to check. */
+TkBTreeCheck(
+    TkTextBTree tree)		/* Tree to check. */
 {
     BTree *treePtr = (BTree *) tree;
     register Summary *summaryPtr;
@@ -2801,8 +2801,8 @@ TkBTreeCheck(tree)
  */
 
 static void
-CheckNodeConsistency(nodePtr)
-    register Node *nodePtr;		/* Node whose subtree should be
+CheckNodeConsistency(
+    register Node *nodePtr)		/* Node whose subtree should be
 					 * checked. */
 {
     register Node *childNodePtr;
@@ -2962,9 +2962,9 @@ CheckNodeConsistency(nodePtr)
  */
 
 static void
-Rebalance(treePtr, nodePtr)
-    BTree *treePtr;			/* Tree that is being rebalanced. */
-    register Node *nodePtr;		/* Node that may be out of balance. */
+Rebalance(
+    BTree *treePtr,			/* Tree that is being rebalanced. */
+    register Node *nodePtr)		/* Node that may be out of balance. */
 {
     /*
      * Loop over the entire ancestral chain of the node, working up
@@ -3191,8 +3191,8 @@ Rebalance(treePtr, nodePtr)
  */
 
 static void
-RecomputeNodeCounts(nodePtr)
-    register Node *nodePtr;		/* Node whose tag summary information
+RecomputeNodeCounts(
+    register Node *nodePtr)		/* Node whose tag summary information
 					 * must be recomputed. */
 {
     register Summary *summaryPtr, *summaryPtr2;
@@ -3338,8 +3338,8 @@ RecomputeNodeCounts(nodePtr)
  */
 
 int
-TkBTreeNumLines(tree)
-    TkTextBTree tree;			/* Information about tree. */
+TkBTreeNumLines(
+    TkTextBTree tree)			/* Information about tree. */
 {
     BTree *treePtr = (BTree *) tree;
     return treePtr->rootPtr->numLines - 1;
@@ -3364,9 +3364,9 @@ TkBTreeNumLines(tree)
  */
 
 static TkTextSegment *
-CharSplitProc(segPtr, index)
-    TkTextSegment *segPtr;		/* Pointer to segment to split. */
-    int index;				/* Position within segment at which
+CharSplitProc(
+    TkTextSegment *segPtr,		/* Pointer to segment to split. */
+    int index)				/* Position within segment at which
 					 * to split. */
 {
     TkTextSegment *newPtr1, *newPtr2;
@@ -3408,10 +3408,10 @@ CharSplitProc(segPtr, index)
 
 	/* ARGSUSED */
 static TkTextSegment *
-CharCleanupProc(segPtr, linePtr)
-    TkTextSegment *segPtr;		/* Pointer to first of two adjacent
+CharCleanupProc(
+    TkTextSegment *segPtr,		/* Pointer to first of two adjacent
 					 * segments to join. */
-    TkTextLine *linePtr;		/* Line containing segments (not
+    TkTextLine *linePtr)		/* Line containing segments (not
 					 * used). */
 {
     TkTextSegment *segPtr2, *newPtr;
@@ -3451,10 +3451,10 @@ CharCleanupProc(segPtr, linePtr)
 
 	/* ARGSUSED */
 static int
-CharDeleteProc(segPtr, linePtr, treeGone)
-    TkTextSegment *segPtr;		/* Segment to delete. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
+CharDeleteProc(
+    TkTextSegment *segPtr,		/* Segment to delete. */
+    TkTextLine *linePtr,		/* Line containing segment. */
+    int treeGone)			/* Non-zero means the entire tree is
 					 * being deleted, so everything must
 					 * get cleaned up. */
 {
@@ -3482,9 +3482,9 @@ CharDeleteProc(segPtr, linePtr, treeGone)
 
 	/* ARGSUSED */
 static void
-CharCheckProc(segPtr, linePtr)
-    TkTextSegment *segPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+CharCheckProc(
+    TkTextSegment *segPtr,		/* Segment to check. */
+    TkTextLine *linePtr)		/* Line containing segment. */
 {
     /*
      * Make sure that the segment contains the number of
@@ -3531,10 +3531,10 @@ CharCheckProc(segPtr, linePtr)
  */
 
 static int
-ToggleDeleteProc(segPtr, linePtr, treeGone)
-    TkTextSegment *segPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
+ToggleDeleteProc(
+    TkTextSegment *segPtr,		/* Segment to check. */
+    TkTextLine *linePtr,		/* Line containing segment. */
+    int treeGone)			/* Non-zero means the entire tree is
 					 * being deleted, so everything must
 					 * get cleaned up. */
 {
@@ -3583,9 +3583,9 @@ ToggleDeleteProc(segPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-ToggleCleanupProc(segPtr, linePtr)
-    TkTextSegment *segPtr;	/* Segment to check. */
-    TkTextLine *linePtr;	/* Line that now contains segment. */
+ToggleCleanupProc(
+    TkTextSegment *segPtr,	/* Segment to check. */
+    TkTextLine *linePtr)	/* Line that now contains segment. */
 {
     TkTextSegment *segPtr2, *prevPtr;
     int counts;
@@ -3647,9 +3647,9 @@ ToggleCleanupProc(segPtr, linePtr)
  */
 
 static void
-ToggleLineChangeProc(segPtr, linePtr)
-    TkTextSegment *segPtr;	/* Segment to check. */
-    TkTextLine *linePtr;	/* Line that used to contain segment. */
+ToggleLineChangeProc(
+    TkTextSegment *segPtr,	/* Segment to check. */
+    TkTextLine *linePtr)	/* Line that used to contain segment. */
 {
     if (segPtr->body.toggle.inNodeCounts) {
 	ChangeNodeToggleCount(linePtr->parentPtr,
@@ -3676,9 +3676,9 @@ ToggleLineChangeProc(segPtr, linePtr)
  */
 
 static void
-ToggleCheckProc(segPtr, linePtr)
-    TkTextSegment *segPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+ToggleCheckProc(
+    TkTextSegment *segPtr,		/* Segment to check. */
+    TkTextLine *linePtr)		/* Line containing segment. */
 {
     register Summary *summaryPtr;
     int needSummary;
@@ -3726,8 +3726,8 @@ ToggleCheckProc(segPtr, linePtr)
  */
 
 int
-TkBTreeCharsInLine(linePtr)
-    TkTextLine *linePtr;		/* Line whose characters should be
+TkBTreeCharsInLine(
+    TkTextLine *linePtr)		/* Line whose characters should be
 					 * counted. */
 {
     TkTextSegment *segPtr;
@@ -3745,8 +3745,8 @@ TkBTreeCharsInLine(linePtr)
 }
 
 int
-TkBTreeBytesInLine(linePtr)
-    TkTextLine *linePtr;		/* Line whose characters should be
+TkBTreeBytesInLine(
+    TkTextLine *linePtr)		/* Line whose characters should be
 					 * counted. */
 {
     TkTextSegment *segPtr;
