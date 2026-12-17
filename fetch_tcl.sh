@@ -29,7 +29,7 @@
 
 set -e
 
-tclref="${TCL_REF:-v8.4.21-sasfit.6}"
+tclref="${TCL_REF:-v8.4.21-sasfit.7}"
 repo="https://github.com/SASfit/tcl"
 
 mode="$1"

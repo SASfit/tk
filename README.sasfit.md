@@ -139,7 +139,13 @@ DISPLAY=:99 sh test.sh
 ```
 
 The Tcl release is set in `fetch_tcl.sh` (`TCL_REF`, currently
-`v8.4.21-sasfit.6`; older releases have no `tcl/src/`). A Tcl build
+`v8.4.21-sasfit.7`; releases before `v8.4.21-sasfit.6` have no `tcl/src/`).
+Since `v8.4.21-sasfit.7` the Tcl debug packages for Linux and macOS contain
+DTrace probes (`-DUSE_DTRACE=1` in their `TCL_DEFS`). Tk does not use them:
+the Unix build of Tk does not take `TCL_DEFS` from `tclConfig.sh`, so
+`tclInt.h` does not include `tclDTrace.h` for Tk; the Windows build does
+take `TCL_DEFS`, but the Windows packages have no probes. Tk's debug build
+on Linux and macOS links the probe-enabled Tcl library. A Tcl build
 directory (where SASfit/tcl's `build.sh` was run) can be used instead with
 `TCL_DIR=<dir with tclConfig.sh>`.
 
