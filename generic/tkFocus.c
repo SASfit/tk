@@ -112,12 +112,12 @@ static void		GenerateFocusEvents _ANSI_ARGS_((TkWindow *sourcePtr,
  */
 
 int
-Tk_FocusObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window associated with
+Tk_FocusObjCmd(
+    ClientData clientData,	/* Main window associated with
 				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
     static CONST char *focusOptions[] = {
 	"-displayof", "-force", "-lastfor", (char *) NULL
@@ -258,9 +258,9 @@ Tk_FocusObjCmd(clientData, interp, objc, objv)
  */
 
 int
-TkFocusFilterEvent(winPtr, eventPtr)
-    TkWindow *winPtr;		/* Window that focus event is directed to. */
-    XEvent *eventPtr;		/* FocusIn, FocusOut, Enter, or Leave
+TkFocusFilterEvent(
+    TkWindow *winPtr,		/* Window that focus event is directed to. */
+    XEvent *eventPtr)		/* FocusIn, FocusOut, Enter, or Leave
 				 * event. */
 {
     /*
@@ -551,10 +551,10 @@ TkFocusFilterEvent(winPtr, eventPtr)
  */
 
 void
-TkSetFocusWin(winPtr, force)
-    TkWindow *winPtr;		/* Window that is to be the new focus for
+TkSetFocusWin(
+    TkWindow *winPtr,		/* Window that is to be the new focus for
 				 * its display and application. */
-    int force;			/* If non-zero, set the X focus to this
+    int force)			/* If non-zero, set the X focus to this
 				 * window even if the application doesn't
 				 * currently have the X focus. */
 {
@@ -692,8 +692,8 @@ TkSetFocusWin(winPtr, force)
  */
 
 TkWindow *
-TkGetFocusWin(winPtr)
-    TkWindow *winPtr;		/* Window that selects an application
+TkGetFocusWin(
+    TkWindow *winPtr)		/* Window that selects an application
 				 * and a display. */
 {
     DisplayFocusInfo *displayFocusPtr;
@@ -729,10 +729,10 @@ TkGetFocusWin(winPtr)
  */
 
 TkWindow *
-TkFocusKeyEvent(winPtr, eventPtr)
-    TkWindow *winPtr;		/* Window that selects an application
+TkFocusKeyEvent(
+    TkWindow *winPtr,		/* Window that selects an application
 				 * and a display. */
-    XEvent *eventPtr;		/* X event to redirect (should be KeyPress
+    XEvent *eventPtr)		/* X event to redirect (should be KeyPress
 				 * or KeyRelease). */
 {
     DisplayFocusInfo *displayFocusPtr;
@@ -807,8 +807,8 @@ TkFocusKeyEvent(winPtr, eventPtr)
  */
 
 void
-TkFocusDeadWindow(winPtr)
-    register TkWindow *winPtr;		/* Information about the window
+TkFocusDeadWindow(
+    register TkWindow *winPtr)		/* Information about the window
 					 * that is being deleted. */
 {
     ToplevelFocusInfo *tlFocusPtr, *prevPtr;
@@ -917,10 +917,10 @@ TkFocusDeadWindow(winPtr)
  */
 
 static void
-GenerateFocusEvents(sourcePtr, destPtr)
-    TkWindow *sourcePtr;	/* Window that used to have the focus (may
+GenerateFocusEvents(
+    TkWindow *sourcePtr,	/* Window that used to have the focus (may
 				 * be NULL). */
-    TkWindow *destPtr;		/* New window to have the focus (may be
+    TkWindow *destPtr)		/* New window to have the focus (may be
 				 * NULL). */
 
 {
@@ -965,9 +965,9 @@ GenerateFocusEvents(sourcePtr, destPtr)
  */
 
 static void
-FocusMapProc(clientData, eventPtr)
-    ClientData clientData;	/* Toplevel window. */
-    XEvent *eventPtr;		/* Information about event. */
+FocusMapProc(
+    ClientData clientData,	/* Toplevel window. */
+    XEvent *eventPtr)		/* Information about event. */
 {
     TkWindow *winPtr = (TkWindow *) clientData;
     DisplayFocusInfo *displayFocusPtr;
@@ -1005,10 +1005,10 @@ FocusMapProc(clientData, eventPtr)
  */
 
 static DisplayFocusInfo *
-FindDisplayFocusInfo(mainPtr, dispPtr)
-    TkMainInfo *mainPtr;	/* Record that identifies a particular
+FindDisplayFocusInfo(
+    TkMainInfo *mainPtr,	/* Record that identifies a particular
 				 * application. */
-    TkDisplay *dispPtr;		/* Display whose focus information is
+    TkDisplay *dispPtr)		/* Display whose focus information is
 				 * needed. */
 {
     DisplayFocusInfo *displayFocusPtr;
@@ -1053,8 +1053,8 @@ FindDisplayFocusInfo(mainPtr, dispPtr)
  */
 
 void
-TkFocusFree(mainPtr)
-    TkMainInfo *mainPtr;	/* Record that identifies a particular
+TkFocusFree(
+    TkMainInfo *mainPtr)	/* Record that identifies a particular
 				 * application. */
 {
     DisplayFocusInfo *displayFocusPtr;

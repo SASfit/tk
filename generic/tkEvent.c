@@ -184,14 +184,14 @@ static int		TkXErrorHandler _ANSI_ARGS_((ClientData clientData,
  */
 
 void
-Tk_CreateEventHandler(token, mask, proc, clientData)
-    Tk_Window token;		/* Token for window in which to
+Tk_CreateEventHandler(
+    Tk_Window token,		/* Token for window in which to
 				 * create handler. */
-    unsigned long mask;		/* Events for which proc should
+    unsigned long mask,		/* Events for which proc should
 				 * be called. */
-    Tk_EventProc *proc;		/* Procedure to call for each
+    Tk_EventProc *proc,		/* Procedure to call for each
 				 * selected event */
-    ClientData clientData;	/* Arbitrary data to pass to proc. */
+    ClientData clientData)	/* Arbitrary data to pass to proc. */
 {
     register TkEventHandler *handlerPtr;
     register TkWindow *winPtr = (TkWindow *) token;
@@ -266,11 +266,11 @@ Tk_CreateEventHandler(token, mask, proc, clientData)
  */
 
 void
-Tk_DeleteEventHandler(token, mask, proc, clientData)
-    Tk_Window token;		/* Same as corresponding arguments passed */
-    unsigned long mask;		/* previously to Tk_CreateEventHandler. */
-    Tk_EventProc *proc;
-    ClientData clientData;
+Tk_DeleteEventHandler(
+    Tk_Window token,		/* Same as corresponding arguments passed */
+    unsigned long mask,		/* previously to Tk_CreateEventHandler. */
+    Tk_EventProc *proc,
+    ClientData clientData)
 {
     register TkEventHandler *handlerPtr;
     register InProgress *ipPtr;
@@ -344,9 +344,9 @@ Tk_DeleteEventHandler(token, mask, proc, clientData)
  */
 
 void
-Tk_CreateGenericHandler(proc, clientData)
-     Tk_GenericProc *proc;	/* Procedure to call on every event. */
-     ClientData clientData;	/* One-word value to pass to proc. */
+Tk_CreateGenericHandler(
+     Tk_GenericProc *proc,	/* Procedure to call on every event. */
+     ClientData clientData)	/* One-word value to pass to proc. */
 {
     GenericHandler *handlerPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
@@ -386,9 +386,9 @@ Tk_CreateGenericHandler(proc, clientData)
  */
 
 void
-Tk_DeleteGenericHandler(proc, clientData)
-     Tk_GenericProc *proc;
-     ClientData clientData;
+Tk_DeleteGenericHandler(
+     Tk_GenericProc *proc,
+     ClientData clientData)
 {
     GenericHandler * handler;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
@@ -420,8 +420,8 @@ Tk_DeleteGenericHandler(proc, clientData)
  */
 
 void
-Tk_CreateClientMessageHandler(proc)
-     Tk_ClientMessageProc *proc;	/* Procedure to call on event. */
+Tk_CreateClientMessageHandler(
+     Tk_ClientMessageProc *proc)	/* Procedure to call on event. */
 {
     GenericHandler *handlerPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
@@ -466,8 +466,8 @@ Tk_CreateClientMessageHandler(proc)
  */
 
 void
-Tk_DeleteClientMessageHandler(proc)
-     Tk_ClientMessageProc *proc;
+Tk_DeleteClientMessageHandler(
+     Tk_ClientMessageProc *proc)
 {
     GenericHandler * handler;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
@@ -536,9 +536,9 @@ TkEventInit _ANSI_ARGS_((void))
  */
 
 static int
-TkXErrorHandler (clientData, errEventPtr)
-    ClientData clientData;      /* Pointer to flag we set       */
-    XErrorEvent *errEventPtr;   /* X error info                 */
+TkXErrorHandler(
+    ClientData clientData,      /* Pointer to flag we set       */
+    XErrorEvent *errEventPtr)   /* X error info                 */
 {
     int *error;
 
@@ -565,9 +565,9 @@ TkXErrorHandler (clientData, errEventPtr)
  */
 
 static Window
-ParentXId(display, w)
-    Display *display;
-    Window w;
+ParentXId(
+    Display *display,
+    Window w)
 {
     Tk_ErrorHandler handler;
     int gotXError;
@@ -619,8 +619,8 @@ ParentXId(display, w)
  */
 
 void
-Tk_HandleEvent(eventPtr)
-    XEvent *eventPtr;		/* Event to dispatch. */
+Tk_HandleEvent(
+    XEvent *eventPtr)		/* Event to dispatch. */
 {
     register TkEventHandler *handlerPtr;
     register GenericHandler *genericPtr;
@@ -1089,8 +1089,8 @@ done:
  */
 
 void
-TkEventDeadWindow(winPtr)
-    TkWindow *winPtr;		/* Information about the window
+TkEventDeadWindow(
+    TkWindow *winPtr)		/* Information about the window
 				 * that is being deleted. */
 {
     register TkEventHandler *handlerPtr;
@@ -1143,8 +1143,8 @@ TkEventDeadWindow(winPtr)
  */
 
 Time
-TkCurrentTime(dispPtr)
-    TkDisplay *dispPtr;		/* Display for which the time is desired. */
+TkCurrentTime(
+    TkDisplay *dispPtr)		/* Display for which the time is desired. */
 {
     register XEvent *eventPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
@@ -1195,11 +1195,11 @@ TkCurrentTime(dispPtr)
  */
 
 Tk_RestrictProc *
-Tk_RestrictEvents(proc, arg, prevArgPtr)
-    Tk_RestrictProc *proc;	/* Procedure to call for each incoming
+Tk_RestrictEvents(
+    Tk_RestrictProc *proc,	/* Procedure to call for each incoming
 				 * event. */
-    ClientData arg;		/* Arbitrary argument to pass to proc. */
-    ClientData *prevArgPtr;	/* Place to store information about previous
+    ClientData arg,		/* Arbitrary argument to pass to proc. */
+    ClientData *prevArgPtr)	/* Place to store information about previous
 				 * argument. */
 {
     Tk_RestrictProc *prev;
@@ -1231,9 +1231,9 @@ Tk_RestrictEvents(proc, arg, prevArgPtr)
  */
 
 int
-Tk_CollapseMotionEvents(display, collapse)
-    Display *display;		/* Display handling these events. */
-    int collapse;		/* boolean value that specifies whether
+Tk_CollapseMotionEvents(
+    Display *display,		/* Display handling these events. */
+    int collapse)		/* boolean value that specifies whether
 				 * motion events should be collapsed. */
 {
     TkDisplay *dispPtr = (TkDisplay *) display;
@@ -1267,11 +1267,11 @@ Tk_CollapseMotionEvents(display, collapse)
  */
 
 void
-Tk_QueueWindowEvent(eventPtr, position)
-    XEvent *eventPtr;			/* Event to add to queue.  This
+Tk_QueueWindowEvent(
+    XEvent *eventPtr,			/* Event to add to queue.  This
 					 * procedures copies it before adding
 					 * it to the queue. */
-    Tcl_QueuePosition position;		/* Where to put it on the queue:
+    Tcl_QueuePosition position)		/* Where to put it on the queue:
 					 * TCL_QUEUE_TAIL, TCL_QUEUE_HEAD,
 					 * or TCL_QUEUE_MARK. */
 {
@@ -1368,9 +1368,9 @@ Tk_QueueWindowEvent(eventPtr, position)
  */
 
 void
-TkQueueEventForAllChildren(winPtr, eventPtr)
-    TkWindow *winPtr;	    /* Window to which event is sent. */
-    XEvent *eventPtr;	    /* The event to be sent. */
+TkQueueEventForAllChildren(
+    TkWindow *winPtr,	    /* Window to which event is sent. */
+    XEvent *eventPtr)	    /* The event to be sent. */
 {
     TkWindow *childPtr;
 
@@ -1413,9 +1413,9 @@ TkQueueEventForAllChildren(winPtr, eventPtr)
  */
 
 static int
-WindowEventProc(evPtr, flags)
-    Tcl_Event *evPtr;		/* Event to service. */
-    int flags;			/* Flags that indicate what events to
+WindowEventProc(
+    Tcl_Event *evPtr,		/* Event to service. */
+    int flags)			/* Flags that indicate what events to
 				 * handle, such as TCL_WINDOW_EVENTS. */
 {
     TkWindowEvent *wevPtr = (TkWindowEvent *) evPtr;
@@ -1464,8 +1464,8 @@ WindowEventProc(evPtr, flags)
  */
 
 static void
-DelayedMotionProc(clientData)
-    ClientData clientData;	/* Pointer to display containing a delayed
+DelayedMotionProc(
+    ClientData clientData)	/* Pointer to display containing a delayed
 				 * motion event to be serviced. */
 {
     TkDisplay *dispPtr = (TkDisplay *) clientData;
@@ -1495,7 +1495,7 @@ DelayedMotionProc(clientData)
  */
 
 void
-Tk_MainLoop()
+Tk_MainLoop(void)
 {
     while (Tk_GetNumMainWindows() > 0) {
 	Tcl_DoOneEvent(0);

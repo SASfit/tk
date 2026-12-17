@@ -187,12 +187,12 @@ static void		ReleaseButtonGrab _ANSI_ARGS_((TkDisplay *dispPtr));
 
 	/* ARGSUSED */
 int
-Tk_GrabObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window associated with
+Tk_GrabObjCmd(
+    ClientData clientData,	/* Main window associated with
 				 * interpreter. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
     int globalGrab;
     Tk_Window tkwin;
@@ -400,11 +400,11 @@ Tk_GrabObjCmd(clientData, interp, objc, objv)
  */
 
 int
-Tk_Grab(interp, tkwin, grabGlobal)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    Tk_Window tkwin;			/* Window on whose behalf the pointer
+Tk_Grab(
+    Tcl_Interp *interp,			/* Used for error reporting. */
+    Tk_Window tkwin,			/* Window on whose behalf the pointer
 					 * is to be grabbed. */
-    int grabGlobal;			/* Non-zero means issue a grab to the
+    int grabGlobal)			/* Non-zero means issue a grab to the
 					 * server so that no other application
 					 * gets mouse or keyboard events.
 					 * Zero means the grab only applies
@@ -577,8 +577,8 @@ Tk_Grab(interp, tkwin, grabGlobal)
  */
 
 void
-Tk_Ungrab(tkwin)
-    Tk_Window tkwin;			/* Window whose grab should be
+Tk_Ungrab(
+    Tk_Window tkwin)			/* Window whose grab should be
 					 * released. */
 {
     TkDisplay *dispPtr;
@@ -651,8 +651,8 @@ Tk_Ungrab(tkwin)
  */
 
 static void
-ReleaseButtonGrab(dispPtr)
-    register TkDisplay *dispPtr;	/* Display whose button grab is to be
+ReleaseButtonGrab(
+    register TkDisplay *dispPtr)	/* Display whose button grab is to be
 					 * released. */
 {
     unsigned int serial;
@@ -697,9 +697,9 @@ ReleaseButtonGrab(dispPtr)
  */
 
 int
-TkPointerEvent(eventPtr, winPtr)
-    register XEvent *eventPtr;		/* Pointer to the event. */
-    TkWindow *winPtr;			/* Tk's information for window
+TkPointerEvent(
+    register XEvent *eventPtr,		/* Pointer to the event. */
+    TkWindow *winPtr)			/* Tk's information for window
 					 * where event was reported. */
 {
     register TkWindow *winPtr2;
@@ -920,12 +920,12 @@ TkPointerEvent(eventPtr, winPtr)
  */
 
 void
-TkChangeEventWindow(eventPtr, winPtr)
-    register XEvent *eventPtr;	/* Event to retarget.  Must have
+TkChangeEventWindow(
+    register XEvent *eventPtr,	/* Event to retarget.  Must have
 				 * type ButtonPress, ButtonRelease, KeyPress,
 				 * KeyRelease, MotionNotify, EnterNotify,
 				 * or LeaveNotify. */
-    TkWindow *winPtr;		/* New target window for event. */
+    TkWindow *winPtr)		/* New target window for event. */
 {
     int x, y, sameScreen, bd;
     register TkWindow *childPtr;
@@ -986,27 +986,27 @@ TkChangeEventWindow(eventPtr, winPtr)
  */
 
 void
-TkInOutEvents(eventPtr, sourcePtr, destPtr, leaveType, enterType, position)
-    XEvent *eventPtr;		/* A template X event.  Must have all fields
+TkInOutEvents(
+    XEvent *eventPtr,		/* A template X event.  Must have all fields
 				 * properly set except for type, window,
 				 * subwindow, x, y, detail, and same_screen
 				 * (Not all of these fields are valid for
 				 * FocusIn/FocusOut events;  x_root and y_root
 				 * must be valid for Enter/Leave events, even
 				 * though x and y needn't be valid). */
-    TkWindow *sourcePtr;	/* Window that used to have the pointer or
+    TkWindow *sourcePtr,	/* Window that used to have the pointer or
 				 * focus (NULL means it was not in a window
 				 * managed by this process). */
-    TkWindow *destPtr;		/* Window that is to end up with the pointer
+    TkWindow *destPtr,		/* Window that is to end up with the pointer
 				 * or focus (NULL means it's not one managed
 				 * by this process). */
-    int leaveType;		/* Type of events to generate for windows
+    int leaveType,		/* Type of events to generate for windows
 				 * being left (LeaveNotify or FocusOut).  0
 				 * means don't generate leave events. */
-    int enterType;		/* Type of events to generate for windows
+    int enterType,		/* Type of events to generate for windows
 				 * being entered (EnterNotify or FocusIn).  0
 				 * means don't generate enter events. */
-    Tcl_QueuePosition position;	/* Position at which events are added to
+    Tcl_QueuePosition position)	/* Position at which events are added to
 				 * the system event queue. */
 {
     register TkWindow *winPtr;
@@ -1143,19 +1143,19 @@ TkInOutEvents(eventPtr, sourcePtr, destPtr, leaveType, enterType, position)
  */
 
 static void
-MovePointer2(sourcePtr, destPtr, mode, leaveEvents, enterEvents)
-    TkWindow *sourcePtr;	/* Window currently containing pointer (NULL
+MovePointer2(
+    TkWindow *sourcePtr,	/* Window currently containing pointer (NULL
 				 * means it's not one managed by this
 				 * process). */
-    TkWindow *destPtr;		/* Window that is to end up containing the
+    TkWindow *destPtr,		/* Window that is to end up containing the
 				 * pointer (NULL means it's not one managed
 				 * by this process). */
-    int mode;			/* Mode for enter/leave events, such as
+    int mode,			/* Mode for enter/leave events, such as
 				 * NotifyNormal or NotifyUngrab. */
-    int leaveEvents;		/* Non-zero means generate leave events for the
+    int leaveEvents,		/* Non-zero means generate leave events for the
 				 * windows being left.  Zero means don't
 				 * generate leave events. */
-    int enterEvents;		/* Non-zero means generate enter events for the
+    int enterEvents)		/* Non-zero means generate enter events for the
 				 * windows being entered.  Zero means don't
 				 * generate enter events. */
 {
@@ -1208,8 +1208,8 @@ MovePointer2(sourcePtr, destPtr, mode, leaveEvents, enterEvents)
  */
 
 void
-TkGrabDeadWindow(winPtr)
-    register TkWindow *winPtr;		/* Window that is in the process
+TkGrabDeadWindow(
+    register TkWindow *winPtr)		/* Window that is in the process
 					 * of being deleted. */
 {
     TkDisplay *dispPtr = winPtr->dispPtr;
@@ -1257,9 +1257,9 @@ TkGrabDeadWindow(winPtr)
  */
 
 static void
-EatGrabEvents(dispPtr, serial)
-    TkDisplay *dispPtr;		/* Display from which to consume events. */
-    unsigned int serial;	/* Only discard events that have a serial
+EatGrabEvents(
+    TkDisplay *dispPtr,		/* Display from which to consume events. */
+    unsigned int serial)	/* Only discard events that have a serial
 				 * number at least this great. */
 {
     Tk_RestrictProc *oldProc;
@@ -1295,9 +1295,9 @@ EatGrabEvents(dispPtr, serial)
  */
 
 static Tk_RestrictAction
-GrabRestrictProc(arg, eventPtr)
-    ClientData arg;
-    XEvent *eventPtr;
+GrabRestrictProc(
+    ClientData arg,
+    XEvent *eventPtr)
 {
     GrabInfo *info = (GrabInfo *) arg;
     int mode, diff;
@@ -1350,10 +1350,10 @@ GrabRestrictProc(arg, eventPtr)
  */
 
 static void
-QueueGrabWindowChange(dispPtr, grabWinPtr)
-    TkDisplay *dispPtr;		/* Display on which to change the grab
+QueueGrabWindowChange(
+    TkDisplay *dispPtr,		/* Display on which to change the grab
 				 * window. */
-    TkWindow *grabWinPtr;	/* Window that is to become the new grab
+    TkWindow *grabWinPtr)	/* Window that is to become the new grab
 				 * window (may be NULL). */
 {
     NewGrabWinEvent *grabEvPtr;
@@ -1391,9 +1391,9 @@ QueueGrabWindowChange(dispPtr, grabWinPtr)
  */
 
 static int
-GrabWinEventProc(evPtr, flags)
-    Tcl_Event *evPtr;		/* Event of type NewGrabWinEvent. */
-    int flags;			/* Flags argument to Tk_DoOneEvent: indicates
+GrabWinEventProc(
+    Tcl_Event *evPtr,		/* Event of type NewGrabWinEvent. */
+    int flags)			/* Flags argument to Tk_DoOneEvent: indicates
 				 * what kinds of events are being processed
 				 * right now. */
 {
@@ -1430,12 +1430,12 @@ GrabWinEventProc(evPtr, flags)
  */
 
 static TkWindow *
-FindCommonAncestor(winPtr1, winPtr2, countPtr1, countPtr2)
-    TkWindow *winPtr1;		/* First window.   May be NULL. */
-    TkWindow *winPtr2;		/* Second window.  May be NULL. */
-    int *countPtr1;		/* Store nesting level of winPtr1 within
+FindCommonAncestor(
+    TkWindow *winPtr1,		/* First window.   May be NULL. */
+    TkWindow *winPtr2,		/* Second window.  May be NULL. */
+    int *countPtr1,		/* Store nesting level of winPtr1 within
 				 * common ancestor here. */
-    int *countPtr2;		/* Store nesting level of winPtr2 within
+    int *countPtr2)		/* Store nesting level of winPtr2 within
 				 * common ancestor here. */
 {
     register TkWindow *winPtr;
@@ -1527,9 +1527,9 @@ FindCommonAncestor(winPtr1, winPtr2, countPtr1, countPtr2)
  */
 
 int
-TkPositionInTree(winPtr, treePtr)
-    TkWindow *winPtr;		/* Window to be checked. */
-    TkWindow *treePtr;		/* Root of tree to compare against. */
+TkPositionInTree(
+    TkWindow *winPtr,		/* Window to be checked. */
+    TkWindow *treePtr)		/* Root of tree to compare against. */
 {
     TkWindow *winPtr2;
 
@@ -1579,8 +1579,8 @@ TkPositionInTree(winPtr, treePtr)
  */
 
 int
-TkGrabState(winPtr)
-    TkWindow *winPtr;		/* Window for which grab information is
+TkGrabState(
+    TkWindow *winPtr)		/* Window for which grab information is
 				 * needed. */
 {
     TkWindow *grabWinPtr = winPtr->dispPtr->grabWinPtr;

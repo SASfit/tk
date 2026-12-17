@@ -48,8 +48,8 @@ static FileFilter *	GetFilter _ANSI_ARGS_((FileFilterList * flistPtr,
  */
 
 void
-TkInitFileFilters(flistPtr)
-    FileFilterList * flistPtr;	/* The structure to be initialized. */
+TkInitFileFilters(
+    FileFilterList * flistPtr)	/* The structure to be initialized. */
 {
     flistPtr->filters = NULL;
     flistPtr->filtersTail = NULL;
@@ -77,11 +77,11 @@ TkInitFileFilters(flistPtr)
  *----------------------------------------------------------------------
  */
 int
-TkGetFileFilters(interp, flistPtr, string, isWindows)
-    Tcl_Interp *interp;		/* Interpreter to use for error reporting. */
-    FileFilterList * flistPtr;	/* Stores the list of file filters. */
-    char * string;		/* Value of the -filetypes option. */
-    int isWindows;		/* True if we are running on Windows. */
+TkGetFileFilters(
+    Tcl_Interp *interp,		/* Interpreter to use for error reporting. */
+    FileFilterList * flistPtr,	/* Stores the list of file filters. */
+    char * string,		/* Value of the -filetypes option. */
+    int isWindows)		/* True if we are running on Windows. */
 {
     int listArgc;
     CONST char ** listArgv = NULL;
@@ -170,8 +170,8 @@ TkGetFileFilters(interp, flistPtr, string, isWindows)
  */
 
 void
-TkFreeFileFilters(flistPtr)
-    FileFilterList * flistPtr;	/* List of file filters to free */
+TkFreeFileFilters(
+    FileFilterList * flistPtr)	/* List of file filters to free */
 {
     FileFilter * filterPtr, *toFree;
 
@@ -201,12 +201,12 @@ TkFreeFileFilters(flistPtr)
  *----------------------------------------------------------------------
  */
 
-static int AddClause(interp, filterPtr, patternsStr, ostypesStr, isWindows)
-    Tcl_Interp * interp;	/* Interpreter to use for error reporting. */
-    FileFilter * filterPtr;	/* Stores the new filter clause */
-    CONST char * patternsStr;		/* A TCL list of glob patterns. */
-    CONST char * ostypesStr;		/* A TCL list of Mac OSType strings. */
-    int isWindows;		/* True if we are running on Windows; False
+static int AddClause(
+    Tcl_Interp * interp,	/* Interpreter to use for error reporting. */
+    FileFilter * filterPtr,	/* Stores the new filter clause */
+    CONST char * patternsStr,		/* A TCL list of glob patterns. */
+    CONST char * ostypesStr,		/* A TCL list of Mac OSType strings. */
+    int isWindows)		/* True if we are running on Windows; False
 				 * if we are running on the Mac; Glob
 				 * patterns need to be processed differently
 				 * on these two platforms */
@@ -356,10 +356,10 @@ static int AddClause(interp, filterPtr, patternsStr, ostypesStr, isWindows)
  *----------------------------------------------------------------------
  */
 
-static FileFilter * GetFilter(flistPtr, name)
-    FileFilterList * flistPtr;	/* The FileFilterList that contains the
+static FileFilter * GetFilter(
+    FileFilterList * flistPtr,	/* The FileFilterList that contains the
 				 * newly created filter */
-    CONST char * name;		/* Name of the filter. It is usually displayed
+    CONST char * name)		/* Name of the filter. It is usually displayed
 				 * in the "File Types" listbox in the file
 				 * dialogs. */
 {
@@ -405,8 +405,8 @@ static FileFilter * GetFilter(flistPtr, name)
  */
 
 static void
-FreeClauses(filterPtr)
-    FileFilter * filterPtr;	/* FileFilter whose clauses are to be freed */
+FreeClauses(
+    FileFilter * filterPtr)	/* FileFilter whose clauses are to be freed */
 {
     FileFilterClause * clausePtr, * toFree;
 
@@ -438,8 +438,8 @@ FreeClauses(filterPtr)
  */
 
 static void
-FreeGlobPatterns(clausePtr)
-    FileFilterClause * clausePtr;/* The clause whose patterns are to be freed*/
+FreeGlobPatterns(
+    FileFilterClause * clausePtr)/* The clause whose patterns are to be freed*/
 {
     GlobPattern * globPtr, * toFree;
 
@@ -470,8 +470,8 @@ FreeGlobPatterns(clausePtr)
  */
 
 static void
-FreeMacFileTypes(clausePtr)
-    FileFilterClause * clausePtr;  /* The clause whose mac types are to be
+FreeMacFileTypes(
+    FileFilterClause * clausePtr)  /* The clause whose mac types are to be
 				    * freed */
 {
     MacFileType * mfPtr, * toFree;
