@@ -39,8 +39,8 @@ TkIntXlibStubs *tkIntXlibStubsPtr = NULL;
  */
 
 static int
-isDigit(c)
-    CONST int c;
+isDigit(
+    CONST int c)
 {
     return (c >= '0' && c <= '9');
 }
@@ -64,10 +64,10 @@ isDigit(c)
  */
 #undef Tk_InitStubs
 CONST char *
-Tk_InitStubs(interp, version, exact)
-    Tcl_Interp *interp;
-    char *version;
-    int exact;
+Tk_InitStubs(
+    Tcl_Interp *interp,
+    char *version,
+    int exact)
 {
     CONST char *packageName = "Tk";
     CONST char *errMsg = NULL;

@@ -127,14 +127,14 @@ static void		StdinProc _ANSI_ARGS_((ClientData clientData,
  *----------------------------------------------------------------------
  */
 void
-Tk_MainEx(argc, argv, appInitProc, interp)
-    int argc;				/* Number of arguments. */
-    char **argv;			/* Array of argument strings. */
-    Tcl_AppInitProc *appInitProc;	/* Application-specific initialization
+Tk_MainEx(
+    int argc,				/* Number of arguments. */
+    char **argv,			/* Array of argument strings. */
+    Tcl_AppInitProc *appInitProc,	/* Application-specific initialization
 					 * procedure to call after most
 					 * initialization but before starting
 					 * to execute commands. */
-    Tcl_Interp *interp;
+    Tcl_Interp *interp)
 {
     Tcl_Obj *argvPtr;
     int code, nullStdin = 0;
@@ -371,9 +371,9 @@ Tk_MainEx(argc, argv, appInitProc, interp)
 
     /* ARGSUSED */
 static void
-StdinProc(clientData, mask)
-    ClientData clientData;		/* Not used. */
-    int mask;				/* Not used. */
+StdinProc(
+    ClientData clientData,		/* Not used. */
+    int mask)				/* Not used. */
 {
     static int gotPartial = 0;
     char *cmd;
@@ -463,9 +463,9 @@ StdinProc(clientData, mask)
  */
 
 static void
-Prompt(interp, partial)
-    Tcl_Interp *interp;			/* Interpreter to use for prompting. */
-    int partial;			/* Non-zero means there already
+Prompt(
+    Tcl_Interp *interp,			/* Interpreter to use for prompting. */
+    int partial)			/* Non-zero means there already
 					 * exists a partial command, so use
 					 * the secondary prompt. */
 {
