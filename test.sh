@@ -21,11 +21,12 @@
 # tests are listed as unstable ("passed on retry"). A test that fails twice
 # still fails the run.
 #
-# Output is also written to test-results.log (and test-results-retry.log).
+# Output is also written to test-results.log (and test-results-retry.log),
+# or to the file given by TK_TEST_LOG (and its name with -retry before .log).
 
 pattern="$1"
-log="test-results.log"
-retrylog="test-results-retry.log"
+log="${TK_TEST_LOG:-test-results.log}"
+retrylog="${log%.log}-retry.log"
 
 # run_tests <log> <tcltest flags>: runs 'make test', streams the output (to
 # see where a test hangs) and keeps a copy in <log>

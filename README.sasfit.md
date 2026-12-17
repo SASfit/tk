@@ -41,6 +41,8 @@ See `git log` for details. In summary:
 | `generic/tkEntry.c` | variables named `bool` renamed (keyword in C23, GCC 15) |
 | `win/tkWinWm.c` | explicit function pointer cast (GCC 15) |
 | `unix/configure`, `unix/tcl.m4` | test programs fixed for GCC ≥ 14, Clang ≥ 16, C23 (see below) |
+| `unix/tkUnixFont.c` | an X error when opening a font no longer exits the application (XQuartz; backport from 8.6, see below) |
+| `tests/sasfit-*.test` | additional regression tests |
 | `build.sh`, `fetch_tcl.sh`, `test.sh`, `clean.sh`, `.github/` | build, test and packaging scripts, CI |
 
 ### Silent misconfiguration with modern compilers (fixed)
@@ -72,6 +74,39 @@ from autoconf 2.13 internal macros (`AC_HEADER_STDC`, `AC_PATH_X`,
 autoconf 2.13**. All edits keep the line count of `configure`.
 
 `win/configure` has no such test programs.
+
+### X error exits the application with macOS system fonts (fixed)
+
+XQuartz, whose default font path contains the macOS system fonts
+(`/Library/Fonts`, `system_fonts`), answers the request to open some of
+them with a `BadValue` error instead of returning no font. Seen on the GitHub
+macOS runners for Geneva, with and without a size, e.g.
+`-apple-geneva-medium-r-normal--0-*-*-*-*-*-iso8859-1` (no size) and
+`-apple-geneva-medium-r-normal--17-120-100-100-p-0-iso8859-1` (12 pt), also
+from a minimal Xlib program; not in every run, the cause in the X server is
+unknown. `XLoadQueryFont()` reports only an unknown font name as a `NULL`
+result; other errors went to Xlib's default error handler, which exits the
+application, e.g. at `font actual {-family Geneva}` or for a widget with
+such a font. This likely affected SASfit on macOS.
+
+This is upstream Tk 8.6 ticket
+[36e379c01b](https://core.tcl-lang.org/tk/tktview/36e379c01b) ("macOS
+Ventura, X11 build with XQuartz: crash in XLoadQueryFont", XQuartz issue
+#216), fixed upstream in 2024 with `XLoadQueryFontNoXError()`. Backported:
+all font loading in `unix/tkUnixFont.c` goes through this function, which
+ignores `BadValue` errors of the `OpenFont` request (with a Tk error
+handler), so such a font is treated like an unknown one and Tk's existing
+fallbacks choose another font. Nothing changes for fonts that can be
+loaded. In addition (not upstream), `GetScreenFont()` no longer reads
+`nameList[-1]` when a family has only scalable fonts and the scalable font
+could not be opened (a path that becomes reachable once the open error is
+ignored); it then falls back to `fixed`.
+
+`tests/sasfit-font.test` loads every font family the X server lists, with
+and without size, in a child process. CI runs it on macOS additionally
+against XQuartz's Xvfb with its default font path; without the fix it
+failed there in most, but not all runs. With the fonts of a typical Linux X
+server it passes either way.
 
 ## Building
 
@@ -142,7 +177,10 @@ constraints, e.g. tests for other platforms). Test environment:
   in upstream Tk's CI. On Linux the classic X11 core fonts are installed
   (`xfonts-base`, `xfonts-75dpi`, `xfonts-100dpi`, `xfonts-scalable`), since
   Tk 8.4 uses only core X fonts (no Xft). On macOS, XQuartz's Xvfb gets only
-  XQuartz's own X11 fonts, without the macOS system fonts (see Known issues).
+  XQuartz's own X11 fonts, without the macOS system fonts (whose names and
+  aliases differ, e.g. for `unixfont-2.3`); `tests/sasfit-font.test` runs
+  additionally against XQuartz's default font path with the macOS system
+  fonts (see Changes).
 - Windows: the runner's desktop session.
 
 Tests that cannot pass in this environment are skipped by name
@@ -171,17 +209,6 @@ tests are listed in the log.
   warnings with Clang; GCC 15 (C23 by default) and Clang in C23 mode cannot
   compile them. The GCC 14/15 and Clang C23 CI jobs of SASfit/tcl are not
   enabled here yet.
-- **X error exits the application with scalable TrueType fonts (XQuartz)**:
-  for a font without size, e.g. `font actual {-family Geneva}`, Tk 8.4 asks
-  the X server for the best scalable font with pixel size 0
-  (`-apple-geneva-medium-r-normal--0-*-*-*-*-*-iso8859-1`). XQuartz serves
-  the macOS system fonts (`/Library/Fonts`, `system_fonts` in its font path)
-  as scalable X fonts and rejects this request with `BadValue`; Xlib's
-  default error handler then exits the application. Upstream Tk 8.6 has the
-  same code but normally uses Xft instead of core X fonts. This likely
-  affects SASfit on macOS whenever a font family is used without a size. CI
-  avoids it by starting Xvfb without the macOS system fonts; a fix is to be
-  done separately.
 - **Windows ARM64**: the test process once exited without any message during
   `grid.test` (release build); 15 runs of `grid.test` and 2 runs of the full
   suite on the same runner type did not reproduce it. Compare the occasional
