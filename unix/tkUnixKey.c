@@ -38,11 +38,11 @@
  */
 
 void
-Tk_SetCaretPos(tkwin, x, y, height)
-    Tk_Window tkwin;
-    int	      x;
-    int	      y;
-    int	      height;
+Tk_SetCaretPos(
+    Tk_Window tkwin,
+    int	      x,
+    int	      y,
+    int	      height)
 {
     TkCaret *caretPtr = &(((TkWindow *) tkwin)->dispPtr->caret);
 
@@ -75,11 +75,11 @@ Tk_SetCaretPos(tkwin, x, y, height)
  */
 
 char *
-TkpGetString(winPtr, eventPtr, dsPtr)
-    TkWindow *winPtr;		/* Window where event occurred:  needed to
+TkpGetString(
+    TkWindow *winPtr,		/* Window where event occurred:  needed to
 				 * get input context. */
-    XEvent *eventPtr;		/* X keyboard event. */
-    Tcl_DString *dsPtr;		/* Uninitialized or empty string to hold
+    XEvent *eventPtr,		/* X keyboard event. */
+    Tcl_DString *dsPtr)		/* Uninitialized or empty string to hold
 				 * result. */
 {
     int len;
@@ -162,10 +162,10 @@ TkpGetString(winPtr, eventPtr, dsPtr)
  */
 
 void
-TkpSetKeycodeAndState(tkwin, keySym, eventPtr)
-    Tk_Window tkwin;
-    KeySym keySym;
-    XEvent *eventPtr;
+TkpSetKeycodeAndState(
+    Tk_Window tkwin,
+    KeySym keySym,
+    XEvent *eventPtr)
 {
     Display *display;
     int state;
@@ -218,10 +218,10 @@ TkpSetKeycodeAndState(tkwin, keySym, eventPtr)
  */
 
 KeySym
-TkpGetKeySym(dispPtr, eventPtr)
-    TkDisplay *dispPtr;	/* Display in which to
+TkpGetKeySym(
+    TkDisplay *dispPtr,	/* Display in which to
 					 * map keycode. */
-    XEvent *eventPtr;		/* Description of X event. */
+    XEvent *eventPtr)		/* Description of X event. */
 {
     KeySym sym;
     int index;
@@ -302,8 +302,8 @@ TkpGetKeySym(dispPtr, eventPtr)
  */
 
 void
-TkpInitKeymapInfo(dispPtr)
-    TkDisplay *dispPtr;		/* Display for which to recompute keymap
+TkpInitKeymapInfo(
+    TkDisplay *dispPtr)		/* Display for which to recompute keymap
 				 * information. */
 {
     XModifierKeymap *modMapPtr;

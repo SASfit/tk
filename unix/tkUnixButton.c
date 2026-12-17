@@ -46,8 +46,8 @@ Tk_ClassProcs tkpButtonProcs = {
  */
 
 TkButton *
-TkpCreateButton(tkwin)
-    Tk_Window tkwin;
+TkpCreateButton(
+    Tk_Window tkwin)
 {
     UnixButton *butPtr = (UnixButton *)ckalloc(sizeof(UnixButton));
     return (TkButton *) butPtr;
@@ -72,8 +72,8 @@ TkpCreateButton(tkwin)
  */
 
 void
-TkpDisplayButton(clientData)
-    ClientData clientData;	/* Information about widget. */
+TkpDisplayButton(
+    ClientData clientData)	/* Information about widget. */
 {
     register TkButton *butPtr = (TkButton *) clientData;
     GC gc;
@@ -610,8 +610,8 @@ TkpDisplayButton(clientData)
  */
 
 void
-TkpComputeButtonGeometry(butPtr)
-    register TkButton *butPtr;	/* Button whose geometry may have changed. */
+TkpComputeButtonGeometry(
+    register TkButton *butPtr)	/* Button whose geometry may have changed. */
 {
     int width, height, avgWidth, txtWidth, txtHeight;
     int haveImage = 0, haveText = 0;

@@ -94,12 +94,12 @@ static void		EmbedWindowDeleted _ANSI_ARGS_((TkWindow *winPtr));
  */
 
 int
-TkpUseWindow(interp, tkwin, string)
-    Tcl_Interp *interp;		/* If not NULL, used for error reporting
+TkpUseWindow(
+    Tcl_Interp *interp,		/* If not NULL, used for error reporting
 				 * if string is bogus. */
-    Tk_Window tkwin;		/* Tk window that does not yet have an
+    Tk_Window tkwin,		/* Tk window that does not yet have an
 				 * associated X window. */
-    CONST char *string;		/* String identifying an X window to use
+    CONST char *string)		/* String identifying an X window to use
 				 * for tkwin;  must be an integer value. */
 {
     TkWindow *winPtr = (TkWindow *) tkwin;
@@ -209,10 +209,10 @@ TkpUseWindow(interp, tkwin, string)
  */
 
 Window
-TkpMakeWindow(winPtr, parent)
-    TkWindow *winPtr;		/* Tk's information about the window that
+TkpMakeWindow(
+    TkWindow *winPtr,		/* Tk's information about the window that
 				 * is to be instantiated. */
-    Window parent;		/* Window system token for the parent in
+    Window parent)		/* Window system token for the parent in
 				 * which the window is to be created. */
 {
     Container *containerPtr;
@@ -267,8 +267,8 @@ TkpMakeWindow(winPtr, parent)
  */
 
 void
-TkpMakeContainer(tkwin)
-    Tk_Window tkwin;		/* Token for a window that is about to
+TkpMakeContainer(
+    Tk_Window tkwin)		/* Token for a window that is about to
 				 * become a container. */
 {
     TkWindow *winPtr = (TkWindow *) tkwin;
@@ -329,9 +329,9 @@ TkpMakeContainer(tkwin)
  */
 
 static int
-EmbedErrorProc(clientData, errEventPtr)
-    ClientData clientData;	/* Points to integer to set. */
-    XErrorEvent *errEventPtr;	/* Points to information about error
+EmbedErrorProc(
+    ClientData clientData,	/* Points to integer to set. */
+    XErrorEvent *errEventPtr)	/* Points to information about error
 				 * (not used). */
 {
     int *iPtr = (int *) clientData;
@@ -360,9 +360,9 @@ EmbedErrorProc(clientData, errEventPtr)
  */
 
 static void
-EmbeddedEventProc(clientData, eventPtr)
-    ClientData clientData;		/* Token for container window. */
-    XEvent *eventPtr;			/* ResizeRequest event. */
+EmbeddedEventProc(
+    ClientData clientData,		/* Token for container window. */
+    XEvent *eventPtr)			/* ResizeRequest event. */
 {
     TkWindow *winPtr = (TkWindow *) clientData;
 
@@ -392,9 +392,9 @@ EmbeddedEventProc(clientData, eventPtr)
  */
 
 static void
-ContainerEventProc(clientData, eventPtr)
-    ClientData clientData;		/* Token for container window. */
-    XEvent *eventPtr;			/* ResizeRequest event. */
+ContainerEventProc(
+    ClientData clientData,		/* Token for container window. */
+    XEvent *eventPtr)			/* ResizeRequest event. */
 {
     TkWindow *winPtr = (TkWindow *) clientData;
     Container *containerPtr;
@@ -501,9 +501,9 @@ ContainerEventProc(clientData, eventPtr)
  */
 
 static void
-EmbedStructureProc(clientData, eventPtr)
-    ClientData clientData;		/* Token for container window. */
-    XEvent *eventPtr;			/* ResizeRequest event. */
+EmbedStructureProc(
+    ClientData clientData,		/* Token for container window. */
+    XEvent *eventPtr)			/* ResizeRequest event. */
 {
     Container *containerPtr = (Container *) clientData;
     Tk_ErrorHandler errHandler;
@@ -551,9 +551,9 @@ EmbedStructureProc(clientData, eventPtr)
  */
 
 static void
-EmbedFocusProc(clientData, eventPtr)
-    ClientData clientData;		/* Token for container window. */
-    XEvent *eventPtr;			/* ResizeRequest event. */
+EmbedFocusProc(
+    ClientData clientData,		/* Token for container window. */
+    XEvent *eventPtr)			/* ResizeRequest event. */
 {
     Container *containerPtr = (Container *) clientData;
     Tk_ErrorHandler errHandler;
@@ -601,9 +601,10 @@ EmbedFocusProc(clientData, eventPtr)
  */
 
 static void
-EmbedGeometryRequest(containerPtr, width, height)
-    Container *containerPtr;	/* Information about the embedding. */
-    int width, height;		/* Size that the child has requested. */
+EmbedGeometryRequest(
+    Container *containerPtr,	/* Information about the embedding. */
+    int width,
+    int height)		/* Size that the child has requested. */
 {
     TkWindow *winPtr = containerPtr->parentPtr;
 
@@ -648,8 +649,8 @@ EmbedGeometryRequest(containerPtr, width, height)
  */
 
 static void
-EmbedSendConfigure(containerPtr)
-    Container *containerPtr;	/* Information about the embedding. */
+EmbedSendConfigure(
+    Container *containerPtr)	/* Information about the embedding. */
 {
     TkWindow *winPtr = containerPtr->parentPtr;
     XEvent event;
@@ -710,8 +711,8 @@ EmbedSendConfigure(containerPtr)
  */
 
 TkWindow *
-TkpGetOtherWindow(winPtr)
-    TkWindow *winPtr;		/* Tk's structure for a container or
+TkpGetOtherWindow(
+    TkWindow *winPtr)		/* Tk's structure for a container or
 				 * embedded window. */
 {
     Container *containerPtr;
@@ -753,10 +754,10 @@ TkpGetOtherWindow(winPtr)
  */
 
 void
-TkpRedirectKeyEvent(winPtr, eventPtr)
-    TkWindow *winPtr;		/* Window to which the event was originally
+TkpRedirectKeyEvent(
+    TkWindow *winPtr,		/* Window to which the event was originally
 				 * reported. */
-    XEvent *eventPtr;		/* X event to redirect (should be KeyPress
+    XEvent *eventPtr)		/* X event to redirect (should be KeyPress
 				 * or KeyRelease). */
 {
     Container *containerPtr;
@@ -824,10 +825,10 @@ TkpRedirectKeyEvent(winPtr, eventPtr)
  */
 
 void
-TkpClaimFocus(topLevelPtr, force)
-    TkWindow *topLevelPtr;		/* Top-level window containing desired
+TkpClaimFocus(
+    TkWindow *topLevelPtr,		/* Top-level window containing desired
 					 * focus window; should be embedded. */
-    int force;				/* One means that the container should
+    int force)				/* One means that the container should
 					 * claim the focus if it doesn't
 					 * currently have it. */
 {
@@ -875,11 +876,11 @@ TkpClaimFocus(topLevelPtr, force)
  */
 
 int
-TkpTestembedCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TkpTestembedCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     int all;
     Container *containerPtr;
@@ -954,8 +955,8 @@ TkpTestembedCmd(clientData, interp, argc, argv)
  */
 
 static void
-EmbedWindowDeleted(winPtr)
-    TkWindow *winPtr;		/* Tk's information about window that
+EmbedWindowDeleted(
+    TkWindow *winPtr)		/* Tk's information about window that
 				 * was deleted. */
 {
     Container *containerPtr, *prevPtr;
@@ -1013,8 +1014,8 @@ EmbedWindowDeleted(winPtr)
  */
 
 Window
-TkUnixContainerId(winPtr)
-    TkWindow *winPtr;		/* Tk's structure for an embedded window. */
+TkUnixContainerId(
+    TkWindow *winPtr)		/* Tk's structure for an embedded window. */
 {
     Container *containerPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
