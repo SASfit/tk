@@ -246,6 +246,8 @@ static void		InitSubFont _ANSI_ARGS_((Display *display,
 			    SubFont *subFontPtr));
 static char **		ListFonts _ANSI_ARGS_((Display *display,
 			    CONST char *faceName, int *numNamesPtr));
+static XFontStruct *	XLoadQueryFontNoXError _ANSI_ARGS_((
+			    Display *display, CONST char *name));
 static char **		ListFontOrAlias _ANSI_ARGS_((Display *display,
 			    CONST char *faceName, int *numNamesPtr));
 static unsigned int	RankAttributes _ANSI_ARGS_((FontAttributes *wantPtr,
@@ -702,7 +704,7 @@ TkpGetNativeFont(tkwin, name)
 	return NULL;
     }
 
-    fontStructPtr = XLoadQueryFont(Tk_Display(tkwin), name);
+    fontStructPtr = XLoadQueryFontNoXError(Tk_Display(tkwin), name);
     if (fontStructPtr == NULL) {
 	/*
 	 * Handle all names that look like XLFDs here.  Otherwise, when
@@ -2589,6 +2591,48 @@ RankAttributes(wantPtr, gotPtr)
 /*
  *---------------------------------------------------------------------------
  *
+ * XLoadQueryFontNoXError --
+ *
+ *	XLoadQueryFont() wrapped in an error handler that ignores BadValue
+ *	errors of the OpenFont request (backport from Tk 8.6, ticket
+ *	[36e379c01b] "macOS Ventura, X11 build with XQuartz: crash in
+ *	XLoadQueryFont", XQuartz issue #216).
+ *
+ *	XLoadQueryFont() itself returns NULL only for an unknown font name
+ *	(BadName); other errors go to the X error handler, whose default
+ *	exits the application. XQuartz, whose default font path contains the
+ *	macOS system fonts, answers the request to open some of them with
+ *	BadValue (seen for Geneva, with and without a size). With the error
+ *	ignored, XLoadQueryFont() returns NULL, and the callers fall back to
+ *	other fonts.
+ *
+ * Results:
+ *	The XFontStruct, or NULL if the font cannot be loaded.
+ *
+ * Side effects:
+ *	BadValue errors of the OpenFont request are ignored.
+ *
+ *---------------------------------------------------------------------------
+ */
+
+static XFontStruct *
+XLoadQueryFontNoXError(
+    Display *display,		/* Display for new XFontStruct. */
+    CONST char *name)		/* XLFD or alias of the font to load. */
+{
+    Tk_ErrorHandler handler;
+    XFontStruct *fontStructPtr;
+
+    handler = Tk_CreateErrorHandler(display, BadValue, X_OpenFont, -1,
+	    (Tk_ErrorProc *) NULL, (ClientData) NULL);
+    fontStructPtr = XLoadQueryFont(display, name);
+    Tk_DeleteErrorHandler(handler);
+    return fontStructPtr;
+}
+
+/*
+ *---------------------------------------------------------------------------
+ *
  * GetScreenFont --
  *
  *	Given the names for the best scalable and best bitmapped font,
@@ -2654,22 +2698,24 @@ GetScreenFont(display, wantPtr, nameList, bestIdx, bestScore)
 	sprintf(buf, "%.200s-%d-*-*-*-*-*%s", nameList[bestIdx[1]],
 		-wantPtr->fa.size, rest);
 	*str = '-';
-	fontStructPtr = XLoadQueryFont(display, buf);
+	fontStructPtr = XLoadQueryFontNoXError(display, buf);
 	bestScore[1] = INT_MAX;
     }
+    if ((fontStructPtr == NULL) && (bestIdx[0] >= 0)) {
+	fontStructPtr = XLoadQueryFontNoXError(display, nameList[bestIdx[0]]);
+    }
     if (fontStructPtr == NULL) {
-	fontStructPtr = XLoadQueryFont(display, nameList[bestIdx[0]]);
-	if (fontStructPtr == NULL) {
-	    /*
-	     * This shouldn't happen because the font name is one of the
-	     * names that X gave us to use, but it does anyhow.
-	     */
+	/*
+	 * This shouldn't happen because the font name is one of the
+	 * names that X gave us to use, but it does anyhow (e.g. XQuartz,
+	 * see XLoadQueryFontNoXError). There may also be no bitmapped font
+	 * at all (bestIdx[0] < 0) if only the scalable font matched.
+	 */
 
-	    if (bestScore[1] < INT_MAX) {
-		goto tryscale;
-	    }
-	    return GetSystemFont(display);
+	if (bestScore[1] < INT_MAX) {
+	    goto tryscale;
 	}
+	return GetSystemFont(display);
     }
     return fontStructPtr;
 }
@@ -2698,9 +2744,9 @@ GetSystemFont(display)
 {
     XFontStruct *fontStructPtr;
 
-    fontStructPtr = XLoadQueryFont(display, "fixed");
+    fontStructPtr = XLoadQueryFontNoXError(display, "fixed");
     if (fontStructPtr == NULL) {
-	fontStructPtr = XLoadQueryFont(display, "*");
+	fontStructPtr = XLoadQueryFontNoXError(display, "*");
 	if (fontStructPtr == NULL) {
 	    panic("TkpGetFontFromAttributes: cannot get any font");
 	}
