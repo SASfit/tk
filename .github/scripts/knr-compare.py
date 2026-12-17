@@ -40,6 +40,9 @@ def parse(lines):
         ins = re.sub(r'(#|//).*$', '', m.group(1)).strip()
         ins = re.sub(r'\s+', ' ', ins)
         ins = re.sub(r'\b(0x)?[0-9a-f]+ <([^>+]+)(\+0x[0-9a-f]+)?>', r'<\2>', ins)
+        # arm64: the page address of 'adrp' in an object file is a
+        # relocation; objdump labels it with whatever symbol is nearest
+        ins = re.sub(r'^(adrp \w+), .*$', r'\1, <page>', ins)
         if not ins or ins.startswith(('nop', 'xchg %ax,%ax', 'cs nop', 'data16')) or ins == 'int3':
             continue
         funcs[cur].append(ins)
