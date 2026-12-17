@@ -129,6 +129,15 @@ sh build.sh release          # TCL_DIR defaults to tcl-dep/tcl/lib
 xvfb-run -a sh test.sh       # tests need an X server (Linux, macOS)
 ```
 
+About 20 tests also need a window manager (iconify, stacking order). Under
+Xvfb, start one first, e.g. twm with the configuration used in CI:
+
+```sh
+Xvfb :99 -screen 0 1280x1024x24 &
+DISPLAY=:99 twm -f .github/scripts/twmrc &
+DISPLAY=:99 sh test.sh
+```
+
 The Tcl release is set in `fetch_tcl.sh` (`TCL_REF`, currently
 `v8.4.21-sasfit.6`; older releases have no `tcl/src/`). A Tcl build
 directory (where SASfit/tcl's `build.sh` was run) can be used instead with
@@ -173,8 +182,14 @@ The full upstream test suite is **required on all platforms** (8262 to 8696
 tests per platform, of which 926 to 1388 are skipped by the test suite's own
 constraints, e.g. tests for other platforms). Test environment:
 
-- Linux and macOS: Xvfb (1280x1024, 24 bit) **without a window manager**, as
-  in upstream Tk's CI. On Linux the classic X11 core fonts are installed
+- Linux and macOS: Xvfb (1280x1024, 24 bit) with the window manager **twm**
+  (Linux: package `twm`; macOS: XQuartz's twm), configured by
+  `.github/scripts/twmrc` to place new windows automatically (by default twm
+  waits for a mouse click to place each window, and the suite hangs). About
+  20 tests iconify, withdraw or restack toplevels and need a window manager;
+  upstream Tk's CI runs Xvfb without one and skips them. In diagnostic runs,
+  openbox gave the same results except `winfo-13.4`, fluxbox failed 35 tests
+  (decorations, geometry). On Linux the classic X11 core fonts are installed
   (`xfonts-base`, `xfonts-75dpi`, `xfonts-100dpi`, `xfonts-scalable`), since
   Tk 8.4 uses only core X fonts (no Xft). On macOS, XQuartz's Xvfb gets only
   XQuartz's own X11 fonts, without the macOS system fonts (whose names and
@@ -198,11 +213,10 @@ Tests that cannot pass in this environment are skipped by name
 
 | Platform | Skipped | Reason |
 |---|---|---|
-| Linux, macOS | 21 `wm`, `unixWm`, `pack`, `place`, `winfo` tests | need a window manager (iconify, stacking order) |
 | Linux, macOS | `unixWm-45.2`, `unixWm-45.4` | current libX11 writes only the flagged fields of `WM_NORMAL_HINTS` |
 | Linux, macOS | `main-3.1` | expects the interactive prompt, stdin is not a terminal in CI |
 | Linux, macOS | `unixfont-8.4`, `-8.6`, `-9.1`, `-9.2` | today's ISO 10646 fonts have glyphs for control characters |
-| Linux, macOS | `focus-5.1` | focus between two applications without window manager; not investigated |
+| Linux, macOS | `focus-5.1` | focus between two applications under Xvfb, with and without window manager; not investigated |
 | Linux | `send-8.16` | X error of a `send` to a non-existent window not handled in time on Ubuntu 22.04; cause not found yet |
 | Windows | `textWind-13.2`, `textWind-13.9`, `winWm-5.1` | hard-coded font metrics, menu bar wrapping (rewritten in upstream 8.6) |
 
