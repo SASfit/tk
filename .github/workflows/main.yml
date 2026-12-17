@@ -67,13 +67,6 @@ env:
   #     on the display scale and fonts (rewritten in upstream 8.6)
   SKIP_WIN: >-
     textWind-13.2 textWind-13.9 winWm-5.1
-  # Windows ARM64 runner only: a system window ("Microsoft account",
-  # Windows.UI.Core.CoreWindow) covers the screen and keeps the foreground,
-  # so 'winfo containing' (WindowFromPoint) finds that window instead of the
-  # test windows, and the focus moves to it. Shown with a Win32 test program
-  # without Tk; the x64 runner does not have this window.
-  SKIP_WIN_ARM64_RUNNER: >-
-    raise-* winfo-4.5 winfo-13.4 winWm-7.4
 
 jobs:
   Build:
@@ -252,15 +245,29 @@ jobs:
 # process; bind-15.23 on Windows: double-click timing). A test that fails
 # twice still fails the job; unstable tests are listed in the log.
 
+      - name: Clear the desktop (Windows)
+        # The windows-11-arm image starts with the Windows setup page
+        # ("Microsoft account", privacy settings) in front of everything,
+        # which tests that look at the screen see instead of their windows
+        # (winfo containing, raise, focus). The script closes it, see
+        # .github/scripts/clear-desktop.ps1; screenshots of the desktop
+        # before and after are in the test results artifact.
+        if: ${{ startsWith(matrix.os, 'windows') }}
+        timeout-minutes: 5
+        shell: powershell
+        run: |
+          ./.github/scripts/screenshot.ps1 desktop-before
+          ./.github/scripts/clear-desktop.ps1
+          ./.github/scripts/screenshot.ps1 desktop-after
+
       - name: Full test suite (Windows)
-        # normally 5-10 minutes; a hanging test must not block the job for hours
+        # normally 1-10 minutes; a hanging test must not block the job for hours
         timeout-minutes: 30
         if: ${{ startsWith(matrix.os, 'windows') }}
         env:
           TK_TEST_RETRY_FAILED: 1
-          SKIP_ARM64: ${{ matrix.os == 'windows-11-arm' && env.SKIP_WIN_ARM64_RUNNER || '' }}
         shell: msys2 {0}
-        run: TK_TEST_SKIP="$SKIP_WIN $SKIP_ARM64" sh test.sh
+        run: TK_TEST_SKIP="$SKIP_WIN" sh test.sh
 
       - name: Full test suite
         timeout-minutes: 30
@@ -294,7 +301,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: test-results_${{ matrix.os }}_${{ matrix.mode }}
-          path: test-results*.log
+          path: |
+            test-results*.log
+            desktop-*.png
 
       - name: Upload package for publishing job
         uses: actions/upload-artifact@v6

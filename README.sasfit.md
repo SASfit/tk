@@ -181,7 +181,16 @@ constraints, e.g. tests for other platforms). Test environment:
   aliases differ, e.g. for `unixfont-2.3`); `tests/sasfit-font.test` runs
   additionally against XQuartz's default font path with the macOS system
   fonts (see Changes).
-- Windows: the runner's desktop session.
+- Windows: the runner's desktop session. The windows-11-arm image starts with
+  the Windows setup page "Choose privacy settings for your device" (title
+  "Microsoft account", `WWAHost.exe`) full screen in front of everything,
+  which tests that look at the screen (`winfo containing`, `raise`, focus)
+  would see instead of their own windows. CI closes it before the tests
+  (`.github/scripts/clear-desktop.ps1`: `WM_CLOSE` to the setup window, then
+  ends the Start menu and Search, which open after it); screenshots of the
+  desktop before and after are in the test results artifact. The image also
+  starts `wsl.exe --update` in a console window from time to time; it is not
+  in front and does not affect the tests.
 
 Tests that cannot pass in this environment are skipped by name
 (`TK_TEST_SKIP`); the lists and the reason for each test are at the top of
@@ -196,7 +205,6 @@ Tests that cannot pass in this environment are skipped by name
 | Linux, macOS | `focus-5.1` | focus between two applications without window manager; not investigated |
 | Linux | `send-8.16` | X error of a `send` to a non-existent window not handled in time on Ubuntu 22.04; cause not found yet |
 | Windows | `textWind-13.2`, `textWind-13.9`, `winWm-5.1` | hard-coded font metrics, menu bar wrapping (rewritten in upstream 8.6) |
-| Windows ARM64 | `raise-*`, `winfo-4.5`, `winfo-13.4`, `winWm-7.4` | a system window ("Microsoft account") covers the runner's screen |
 
 Failed tests are run once more (`TK_TEST_RETRY_FAILED=1`), because a few tests
 fail randomly on the shared runners (helper processes, selection and
