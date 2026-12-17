@@ -208,7 +208,7 @@ Tests that cannot pass in this environment are skipped by name
 | Linux, macOS | `main-3.1` | expects the interactive prompt, stdin is not a terminal in CI |
 | Linux, macOS | `unixfont-8.4`, `-8.6`, `-9.1`, `-9.2` | today's ISO 10646 fonts have glyphs for control characters |
 | Linux, macOS | `focus-5.1` | focus between two applications under Xvfb, with and without window manager; not investigated |
-| Linux | `send-8.16` | X error of a `send` to a non-existent window not handled in time on Ubuntu 22.04; cause not found yet |
+| Linux, macOS | `send-8.16` | X error of a `send` to a non-existent window not handled in time (Ubuntu 22.04: always; macOS with twm: sometimes); cause not found yet |
 | Windows | `textWind-13.2`, `textWind-13.9`, `winWm-5.1` | hard-coded font metrics, menu bar wrapping (rewritten in upstream 8.6) |
 | Windows ARM64 | `raise-*`, `winfo-4.5`, `winfo-13.4`, `winWm-7.4` | a system window ("Microsoft account") covers the runner's screen |
 
@@ -227,7 +227,7 @@ tests are listed in the log.
   `grid.test` (release build); 15 runs of `grid.test` and 2 runs of the full
   suite on the same runner type did not reproduce it. Compare the occasional
   crash around `stack.test` in SASfit/tcl on the same runners.
-- `focus-5.1` (X11) and `send-8.16` (Ubuntu 22.04) are skipped without a
+- `focus-5.1` and `send-8.16` (X11) are skipped without a
   known cause, see `.github/workflows/main.yml`.
 - Further warnings (Clang 18): pointer/integer casts of different size (~45),
   `-Warray-parameter` (10), `-Wsometimes-uninitialized` (5).
