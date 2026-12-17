@@ -39,8 +39,8 @@ Tk_ClassProcs tkpMenubuttonClass = {
  */
 
 TkMenuButton *
-TkpCreateMenuButton(tkwin)
-    Tk_Window tkwin;
+TkpCreateMenuButton(
+    Tk_Window tkwin)
 {
     return (TkMenuButton *)ckalloc(sizeof(TkMenuButton));
 }
@@ -63,8 +63,8 @@ TkpCreateMenuButton(tkwin)
  */
 
 void
-TkpDisplayMenuButton(clientData)
-    ClientData clientData;	/* Information about widget. */
+TkpDisplayMenuButton(
+    ClientData clientData)	/* Information about widget. */
 {
     register TkMenuButton *mbPtr = (TkMenuButton *) clientData;
     GC gc;
@@ -320,8 +320,8 @@ TkpDisplayMenuButton(clientData)
  */
 
 void
-TkpDestroyMenuButton(mbPtr)
-    TkMenuButton *mbPtr;
+TkpDestroyMenuButton(
+    TkMenuButton *mbPtr)
 {
 }
 
@@ -344,8 +344,8 @@ TkpDestroyMenuButton(mbPtr)
  */
 
 void
-TkpComputeMenuButtonGeometry(mbPtr)
-    TkMenuButton *mbPtr;	/* Widget record for menu button. */
+TkpComputeMenuButtonGeometry(
+    TkMenuButton *mbPtr)	/* Widget record for menu button. */
 {
     int width, height, mm, pixels;
     int  avgWidth, txtWidth, txtHeight;

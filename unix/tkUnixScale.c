@@ -44,8 +44,8 @@ static void		DisplayVerticalValue _ANSI_ARGS_((TkScale *scalePtr,
  */
 
 TkScale *
-TkpCreateScale(tkwin)
-    Tk_Window tkwin;
+TkpCreateScale(
+    Tk_Window tkwin)
 {
     return (TkScale *) ckalloc(sizeof(TkScale));
 }
@@ -69,8 +69,8 @@ TkpCreateScale(tkwin)
  */
 
 void
-TkpDestroyScale(scalePtr)
-    TkScale *scalePtr;
+TkpDestroyScale(
+    TkScale *scalePtr)
 {
     Tcl_EventuallyFree((ClientData) scalePtr, TCL_DYNAMIC);
 }
@@ -96,11 +96,11 @@ TkpDestroyScale(scalePtr)
  */
 
 static void
-DisplayVerticalScale(scalePtr, drawable, drawnAreaPtr)
-    TkScale *scalePtr;			/* Widget record for scale. */
-    Drawable drawable;			/* Where to display scale (window
+DisplayVerticalScale(
+    TkScale *scalePtr,			/* Widget record for scale. */
+    Drawable drawable,			/* Where to display scale (window
 					 * or pixmap). */
-    XRectangle *drawnAreaPtr;		/* Initally contains area of window;
+    XRectangle *drawnAreaPtr)		/* Initally contains area of window;
 					 * if only a part of the scale is
 					 * redrawn, gets modified to reflect
 					 * the part of the window that was
@@ -250,15 +250,15 @@ DisplayVerticalScale(scalePtr, drawable, drawnAreaPtr)
  */
 
 static void
-DisplayVerticalValue(scalePtr, drawable, value, rightEdge)
-    register TkScale *scalePtr;	/* Information about widget in which to
+DisplayVerticalValue(
+    register TkScale *scalePtr,	/* Information about widget in which to
 				 * display value. */
-    Drawable drawable;		/* Pixmap or window in which to draw
+    Drawable drawable,		/* Pixmap or window in which to draw
 				 * the value. */
-    double value;		/* Y-coordinate of number to display,
+    double value,		/* Y-coordinate of number to display,
 				 * specified in application coords, not
 				 * in pixels (we'll compute pixels). */
-    int rightEdge;		/* X-coordinate of right edge of text,
+    int rightEdge)		/* X-coordinate of right edge of text,
 				 * specified in pixels. */
 {
     register Tk_Window tkwin = scalePtr->tkwin;
@@ -308,11 +308,11 @@ DisplayVerticalValue(scalePtr, drawable, value, rightEdge)
  */
 
 static void
-DisplayHorizontalScale(scalePtr, drawable, drawnAreaPtr)
-    TkScale *scalePtr;			/* Widget record for scale. */
-    Drawable drawable;			/* Where to display scale (window
+DisplayHorizontalScale(
+    TkScale *scalePtr,			/* Widget record for scale. */
+    Drawable drawable,			/* Where to display scale (window
 					 * or pixmap). */
-    XRectangle *drawnAreaPtr;		/* Initally contains area of window;
+    XRectangle *drawnAreaPtr)		/* Initally contains area of window;
 					 * if only a part of the scale is
 					 * redrawn, gets modified to reflect
 					 * the part of the window that was
@@ -466,15 +466,15 @@ DisplayHorizontalScale(scalePtr, drawable, drawnAreaPtr)
  */
 
 static void
-DisplayHorizontalValue(scalePtr, drawable, value, top)
-    register TkScale *scalePtr;	/* Information about widget in which to
+DisplayHorizontalValue(
+    register TkScale *scalePtr,	/* Information about widget in which to
 				 * display value. */
-    Drawable drawable;		/* Pixmap or window in which to draw
+    Drawable drawable,		/* Pixmap or window in which to draw
 				 * the value. */
-    double value;		/* X-coordinate of number to display,
+    double value,		/* X-coordinate of number to display,
 				 * specified in application coords, not
 				 * in pixels (we'll compute pixels). */
-    int top;			/* Y-coordinate of top edge of text,
+    int top)			/* Y-coordinate of top edge of text,
 				 * specified in pixels. */
 {
     register Tk_Window tkwin = scalePtr->tkwin;
@@ -527,8 +527,8 @@ DisplayHorizontalValue(scalePtr, drawable, value, top)
  */
 
 void
-TkpDisplayScale(clientData)
-    ClientData clientData;	/* Widget record for scale. */
+TkpDisplayScale(
+    ClientData clientData)	/* Widget record for scale. */
 {
     TkScale *scalePtr = (TkScale *) clientData;
     Tk_Window tkwin = scalePtr->tkwin;
@@ -658,9 +658,10 @@ TkpDisplayScale(clientData)
  */
 
 int
-TkpScaleElement(scalePtr, x, y)
-    TkScale *scalePtr;		/* Widget record for scale. */
-    int x, y;			/* Coordinates within scalePtr's window. */
+TkpScaleElement(
+    TkScale *scalePtr,		/* Widget record for scale. */
+    int x,
+    int y)			/* Coordinates within scalePtr's window. */
 {
     int sliderFirst;
 
