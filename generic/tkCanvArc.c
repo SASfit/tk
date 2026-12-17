@@ -284,13 +284,13 @@ Tk_ItemType tkArcType = {
  */
 
 static int
-CreateArc(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;			/* Interpreter for error reporting. */
-    Tk_Canvas canvas;			/* Canvas to hold new item. */
-    Tk_Item *itemPtr;			/* Record to hold new item;  header
+CreateArc(
+    Tcl_Interp *interp,			/* Interpreter for error reporting. */
+    Tk_Canvas canvas,			/* Canvas to hold new item. */
+    Tk_Item *itemPtr,			/* Record to hold new item;  header
 					 * has been initialized by caller. */
-    int objc;				/* Number of arguments in objv. */
-    Tcl_Obj *CONST objv[];		/* Arguments describing arc. */
+    int objc,				/* Number of arguments in objv. */
+    Tcl_Obj *CONST objv[])		/* Arguments describing arc. */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
     int i;
@@ -361,14 +361,14 @@ CreateArc(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ArcCoords(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    Tk_Canvas canvas;			/* Canvas containing item. */
-    Tk_Item *itemPtr;			/* Item whose coordinates are to be
+ArcCoords(
+    Tcl_Interp *interp,			/* Used for error reporting. */
+    Tk_Canvas canvas,			/* Canvas containing item. */
+    Tk_Item *itemPtr,			/* Item whose coordinates are to be
 					 * read or modified. */
-    int objc;				/* Number of coordinates supplied in
+    int objc,				/* Number of coordinates supplied in
 					 * objv. */
-    Tcl_Obj *CONST objv[];		/* Array of coordinates: x1, y1,
+    Tcl_Obj *CONST objv[])		/* Array of coordinates: x1, y1,
 					 * x2, y2, ... */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
@@ -438,13 +438,13 @@ ArcCoords(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ConfigureArc(interp, canvas, itemPtr, objc, objv, flags)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tk_Canvas canvas;		/* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;		/* Arc item to reconfigure. */
-    int objc;			/* Number of elements in objv.  */
-    Tcl_Obj *CONST objv[];	/* Arguments describing things to configure. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget. */
+ConfigureArc(
+    Tcl_Interp *interp,		/* Used for error reporting. */
+    Tk_Canvas canvas,		/* Canvas containing itemPtr. */
+    Tk_Item *itemPtr,		/* Arc item to reconfigure. */
+    int objc,			/* Number of elements in objv.  */
+    Tcl_Obj *CONST objv[],	/* Arguments describing things to configure. */
+    int flags)			/* Flags to pass to Tk_ConfigureWidget. */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
     XGCValues gcValues;
@@ -609,10 +609,10 @@ ConfigureArc(interp, canvas, itemPtr, objc, objv, flags)
  */
 
 static void
-DeleteArc(canvas, itemPtr, display)
-    Tk_Canvas canvas;			/* Info about overall canvas. */
-    Tk_Item *itemPtr;			/* Item that is being deleted. */
-    Display *display;			/* Display containing window for
+DeleteArc(
+    Tk_Canvas canvas,			/* Info about overall canvas. */
+    Tk_Item *itemPtr,			/* Item that is being deleted. */
+    Display *display)			/* Display containing window for
 					 * canvas. */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
@@ -664,9 +664,9 @@ DeleteArc(canvas, itemPtr, display)
 
 	/* ARGSUSED */
 static void
-ComputeArcBbox(canvas, arcPtr)
-    Tk_Canvas canvas;			/* Canvas that contains item. */
-    ArcItem *arcPtr;			/* Item whose bbox is to be
+ComputeArcBbox(
+    Tk_Canvas canvas,			/* Canvas that contains item. */
+    ArcItem *arcPtr)			/* Item whose bbox is to be
 					 * recomputed. */
 {
     double tmp, center[2], point[2];
@@ -802,13 +802,16 @@ ComputeArcBbox(canvas, arcPtr)
  */
 
 static void
-DisplayArc(canvas, itemPtr, display, drawable, x, y, width, height)
-    Tk_Canvas canvas;			/* Canvas that contains item. */
-    Tk_Item *itemPtr;			/* Item to be displayed. */
-    Display *display;			/* Display on which to draw item. */
-    Drawable drawable;			/* Pixmap or window in which to draw
+DisplayArc(
+    Tk_Canvas canvas,			/* Canvas that contains item. */
+    Tk_Item *itemPtr,			/* Item to be displayed. */
+    Display *display,			/* Display on which to draw item. */
+    Drawable drawable,			/* Pixmap or window in which to draw
 					 * item. */
-    int x, y, width, height;		/* Describes region of canvas that
+    int x,
+    int y,
+    int width,
+    int height)		/* Describes region of canvas that
 					 * must be redisplayed (not used). */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
@@ -982,10 +985,10 @@ DisplayArc(canvas, itemPtr, display, drawable, x, y, width, height)
 
 	/* ARGSUSED */
 static double
-ArcToPoint(canvas, itemPtr, pointPtr)
-    Tk_Canvas canvas;		/* Canvas containing item. */
-    Tk_Item *itemPtr;		/* Item to check against point. */
-    double *pointPtr;		/* Pointer to x and y coordinates. */
+ArcToPoint(
+    Tk_Canvas canvas,		/* Canvas containing item. */
+    Tk_Item *itemPtr,		/* Item to check against point. */
+    double *pointPtr)		/* Pointer to x and y coordinates. */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
     double vertex[2], pointAngle, diff, dist, newDist;
@@ -1151,10 +1154,10 @@ ArcToPoint(canvas, itemPtr, pointPtr)
 
 	/* ARGSUSED */
 static int
-ArcToArea(canvas, itemPtr, rectPtr)
-    Tk_Canvas canvas;		/* Canvas containing item. */
-    Tk_Item *itemPtr;		/* Item to check against arc. */
-    double *rectPtr;		/* Pointer to array of four coordinates
+ArcToArea(
+    Tk_Canvas canvas,		/* Canvas containing item. */
+    Tk_Item *itemPtr,		/* Item to check against arc. */
+    double *rectPtr)		/* Pointer to array of four coordinates
 				 * (x1, y1, x2, y2) describing rectangular
 				 * area.  */
 {
@@ -1405,12 +1408,13 @@ ArcToArea(canvas, itemPtr, rectPtr)
  */
 
 static void
-ScaleArc(canvas, itemPtr, originX, originY, scaleX, scaleY)
-    Tk_Canvas canvas;			/* Canvas containing arc. */
-    Tk_Item *itemPtr;			/* Arc to be scaled. */
-    double originX, originY;		/* Origin about which to scale rect. */
-    double scaleX;			/* Amount to scale in X direction. */
-    double scaleY;			/* Amount to scale in Y direction. */
+ScaleArc(
+    Tk_Canvas canvas,			/* Canvas containing arc. */
+    Tk_Item *itemPtr,			/* Arc to be scaled. */
+    double originX,
+    double originY,		/* Origin about which to scale rect. */
+    double scaleX,			/* Amount to scale in X direction. */
+    double scaleY)			/* Amount to scale in Y direction. */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
 
@@ -1440,10 +1444,11 @@ ScaleArc(canvas, itemPtr, originX, originY, scaleX, scaleY)
  */
 
 static void
-TranslateArc(canvas, itemPtr, deltaX, deltaY)
-    Tk_Canvas canvas;			/* Canvas containing item. */
-    Tk_Item *itemPtr;			/* Item that is being moved. */
-    double deltaX, deltaY;		/* Amount by which item is to be
+TranslateArc(
+    Tk_Canvas canvas,			/* Canvas containing item. */
+    Tk_Item *itemPtr,			/* Item that is being moved. */
+    double deltaX,
+    double deltaY)		/* Amount by which item is to be
 					 * moved. */
 {
     ArcItem *arcPtr = (ArcItem *) itemPtr;
@@ -1477,9 +1482,9 @@ TranslateArc(canvas, itemPtr, deltaX, deltaY)
  */
 
 static void
-ComputeArcOutline(canvas,arcPtr)
-    Tk_Canvas canvas;			/* Information about overall canvas. */
-    ArcItem *arcPtr;			/* Information about arc. */
+ComputeArcOutline(
+    Tk_Canvas canvas,			/* Information about overall canvas. */
+    ArcItem *arcPtr)			/* Information about arc. */
 {
     double sin1, cos1, sin2, cos2, angle, width, halfWidth;
     double boxWidth, boxHeight;
@@ -1697,13 +1702,16 @@ ComputeArcOutline(canvas,arcPtr)
  */
 
 static int
-HorizLineToArc(x1, x2, y, rx, ry, start, extent)
-    double x1, x2;		/* X-coords of endpoints of line segment. 
+HorizLineToArc(
+    double x1,
+    double x2,		/* X-coords of endpoints of line segment. 
 				 * X1 must be <= x2. */
-    double y;			/* Y-coordinate of line segment. */
-    double rx, ry;		/* These x- and y-radii define an oval
+    double y,			/* Y-coordinate of line segment. */
+    double rx,
+    double ry,		/* These x- and y-radii define an oval
 				 * centered at the origin. */
-    double start, extent;	/* Angles that define extent of arc, in
+    double start,
+    double extent)	/* Angles that define extent of arc, in
 				 * the standard fashion for this module. */
 {
     double tmp;
@@ -1761,13 +1769,16 @@ HorizLineToArc(x1, x2, y, rx, ry, start, extent)
  */
 
 static int
-VertLineToArc(x, y1, y2, rx, ry, start, extent)
-    double x;			/* X-coordinate of line segment. */
-    double y1, y2;		/* Y-coords of endpoints of line segment. 
+VertLineToArc(
+    double x,			/* X-coordinate of line segment. */
+    double y1,
+    double y2,		/* Y-coords of endpoints of line segment. 
 				 * Y1 must be <= y2. */
-    double rx, ry;		/* These x- and y-radii define an oval
+    double rx,
+    double ry,		/* These x- and y-radii define an oval
 				 * centered at the origin. */
-    double start, extent;	/* Angles that define extent of arc, in
+    double start,
+    double extent)	/* Angles that define extent of arc, in
 				 * the standard fashion for this module. */
 {
     double tmp;
@@ -1825,11 +1836,12 @@ VertLineToArc(x, y1, y2, rx, ry, start, extent)
  */
 
 static int
-AngleInRange(x, y, start, extent)
-    double x, y;		/* Coordinate of point;  angle measured
+AngleInRange(
+    double x,
+    double y,		/* Coordinate of point;  angle measured
 				 * from origin to here, relative to x-axis. */
-    double start;		/* First angle, degrees, >=0, <=360. */
-    double extent;		/* Size of arc in degrees >=-360, <=360. */
+    double start,		/* First angle, degrees, >=0, <=360. */
+    double extent)		/* Size of arc in degrees >=-360, <=360. */
 {
     double diff;
 
@@ -1872,13 +1884,13 @@ AngleInRange(x, y, start, extent)
  */
 
 static int
-ArcToPostscript(interp, canvas, itemPtr, prepass)
-    Tcl_Interp *interp;			/* Leave Postscript or error message
+ArcToPostscript(
+    Tcl_Interp *interp,			/* Leave Postscript or error message
 					 * here. */
-    Tk_Canvas canvas;			/* Information about overall canvas. */
-    Tk_Item *itemPtr;			/* Item for which Postscript is
+    Tk_Canvas canvas,			/* Information about overall canvas. */
+    Tk_Item *itemPtr,			/* Item for which Postscript is
 					 * wanted. */
-    int prepass;			/* 1 means this is a prepass to
+    int prepass)			/* 1 means this is a prepass to
 					 * collect font information;  0 means
 					 * final Postscript is being created. */
 {
@@ -2051,13 +2063,13 @@ ArcToPostscript(interp, canvas, itemPtr, prepass)
  */
 
 static int
-StyleParseProc(clientData, interp, tkwin, value, widgRec, offset)
-    ClientData clientData;		/* some flags.*/
-    Tcl_Interp *interp;			/* Used for reporting errors. */
-    Tk_Window tkwin;			/* Window containing canvas widget. */
-    CONST char *value;			/* Value of option. */
-    char *widgRec;			/* Pointer to record for item. */
-    int offset;				/* Offset into item. */
+StyleParseProc(
+    ClientData clientData,		/* some flags.*/
+    Tcl_Interp *interp,			/* Used for reporting errors. */
+    Tk_Window tkwin,			/* Window containing canvas widget. */
+    CONST char *value,			/* Value of option. */
+    char *widgRec,			/* Pointer to record for item. */
+    int offset)				/* Offset into item. */
 {
     int c;
     size_t length;
@@ -2115,12 +2127,12 @@ StyleParseProc(clientData, interp, tkwin, value, widgRec, offset)
  */
 
 static CONST84_RETURN char *
-StylePrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;		/* Ignored. */
-    Tk_Window tkwin;			/* Ignored. */
-    char *widgRec;			/* Pointer to record for item. */
-    int offset;				/* Offset into item. */
-    Tcl_FreeProc **freeProcPtr;		/* Pointer to variable to fill in with
+StylePrintProc(
+    ClientData clientData,		/* Ignored. */
+    Tk_Window tkwin,			/* Ignored. */
+    char *widgRec,			/* Pointer to record for item. */
+    int offset,				/* Offset into item. */
+    Tcl_FreeProc **freeProcPtr)		/* Pointer to variable to fill in with
 					 * information about how to reclaim
 					 * storage for return string. */
 {

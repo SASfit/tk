@@ -253,13 +253,13 @@ Tk_ItemType tkPolygonType = {
  */
 
 static int
-CreatePolygon(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;			/* Interpreter for error reporting. */
-    Tk_Canvas canvas;			/* Canvas to hold new item. */
-    Tk_Item *itemPtr;			/* Record to hold new item;  header
+CreatePolygon(
+    Tcl_Interp *interp,			/* Interpreter for error reporting. */
+    Tk_Canvas canvas,			/* Canvas to hold new item. */
+    Tk_Item *itemPtr,			/* Record to hold new item;  header
 					 * has been initialized by caller. */
-    int objc;				/* Number of arguments in objv. */
-    Tcl_Obj *CONST objv[];		/* Arguments describing polygon. */
+    int objc,				/* Number of arguments in objv. */
+    Tcl_Obj *CONST objv[])		/* Arguments describing polygon. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     int i;
@@ -337,14 +337,14 @@ CreatePolygon(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-PolygonCoords(interp, canvas, itemPtr, objc, objv)
-    Tcl_Interp *interp;			/* Used for error reporting. */
-    Tk_Canvas canvas;			/* Canvas containing item. */
-    Tk_Item *itemPtr;			/* Item whose coordinates are to be
+PolygonCoords(
+    Tcl_Interp *interp,			/* Used for error reporting. */
+    Tk_Canvas canvas,			/* Canvas containing item. */
+    Tk_Item *itemPtr,			/* Item whose coordinates are to be
 					 * read or modified. */
-    int objc;				/* Number of coordinates supplied in
+    int objc,				/* Number of coordinates supplied in
 					 * objv. */
-    Tcl_Obj *CONST objv[];		/* Array of coordinates: x1, y1,
+    Tcl_Obj *CONST objv[])		/* Array of coordinates: x1, y1,
 					 * x2, y2, ... */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
@@ -436,13 +436,13 @@ PolygonCoords(interp, canvas, itemPtr, objc, objv)
  */
 
 static int
-ConfigurePolygon(interp, canvas, itemPtr, objc, objv, flags)
-    Tcl_Interp *interp;		/* Interpreter for error reporting. */
-    Tk_Canvas canvas;		/* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;		/* Polygon item to reconfigure. */
-    int objc;			/* Number of elements in objv.  */
-    Tcl_Obj *CONST objv[];	/* Arguments describing things to configure. */
-    int flags;			/* Flags to pass to Tk_ConfigureWidget. */
+ConfigurePolygon(
+    Tcl_Interp *interp,		/* Interpreter for error reporting. */
+    Tk_Canvas canvas,		/* Canvas containing itemPtr. */
+    Tk_Item *itemPtr,		/* Polygon item to reconfigure. */
+    int objc,			/* Number of elements in objv.  */
+    Tcl_Obj *CONST objv[],	/* Arguments describing things to configure. */
+    int flags)			/* Flags to pass to Tk_ConfigureWidget. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     XGCValues gcValues;
@@ -575,10 +575,10 @@ ConfigurePolygon(interp, canvas, itemPtr, objc, objv, flags)
  */
 
 static void
-DeletePolygon(canvas, itemPtr, display)
-    Tk_Canvas canvas;			/* Info about overall canvas widget. */
-    Tk_Item *itemPtr;			/* Item that is being deleted. */
-    Display *display;			/* Display containing window for
+DeletePolygon(
+    Tk_Canvas canvas,			/* Info about overall canvas widget. */
+    Tk_Item *itemPtr,			/* Item that is being deleted. */
+    Display *display)			/* Display containing window for
 					 * canvas. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
@@ -629,9 +629,9 @@ DeletePolygon(canvas, itemPtr, display)
  */
 
 static void
-ComputePolygonBbox(canvas, polyPtr)
-    Tk_Canvas canvas;			/* Canvas that contains item. */
-    PolygonItem *polyPtr;		/* Item whose bbox is to be
+ComputePolygonBbox(
+    Tk_Canvas canvas,			/* Canvas that contains item. */
+    PolygonItem *polyPtr)		/* Item whose bbox is to be
 					 * recomputed. */
 {
     double *coordPtr;
@@ -810,18 +810,18 @@ ComputePolygonBbox(canvas, polyPtr)
  */
 
 void
-TkFillPolygon(canvas, coordPtr, numPoints, display, drawable, gc, outlineGC)
-    Tk_Canvas canvas;			/* Canvas whose coordinate system
+TkFillPolygon(
+    Tk_Canvas canvas,			/* Canvas whose coordinate system
 					 * is to be used for drawing. */
-    double *coordPtr;			/* Array of coordinates for polygon:
+    double *coordPtr,			/* Array of coordinates for polygon:
 					 * x1, y1, x2, y2, .... */
-    int numPoints;			/* Twice this many coordinates are
+    int numPoints,			/* Twice this many coordinates are
 					 * present at *coordPtr. */
-    Display *display;			/* Display on which to draw polygon. */
-    Drawable drawable;			/* Pixmap or window in which to draw
+    Display *display,			/* Display on which to draw polygon. */
+    Drawable drawable,			/* Pixmap or window in which to draw
 					 * polygon. */
-    GC gc;				/* Graphics context for drawing. */
-    GC outlineGC;			/* If not None, use this to draw an
+    GC gc,				/* Graphics context for drawing. */
+    GC outlineGC)			/* If not None, use this to draw an
 					 * outline around the polygon after
 					 * filling it. */
 {
@@ -884,13 +884,16 @@ TkFillPolygon(canvas, coordPtr, numPoints, display, drawable, gc, outlineGC)
  */
 
 static void
-DisplayPolygon(canvas, itemPtr, display, drawable, x, y, width, height)
-    Tk_Canvas canvas;			/* Canvas that contains item. */
-    Tk_Item *itemPtr;			/* Item to be displayed. */
-    Display *display;			/* Display on which to draw item. */
-    Drawable drawable;			/* Pixmap or window in which to draw
+DisplayPolygon(
+    Tk_Canvas canvas,			/* Canvas that contains item. */
+    Tk_Item *itemPtr,			/* Item to be displayed. */
+    Display *display,			/* Display on which to draw item. */
+    Drawable drawable,			/* Pixmap or window in which to draw
 					 * item. */
-    int x, y, width, height;		/* Describes region of canvas that
+    int x,
+    int y,
+    int width,
+    int height)		/* Describes region of canvas that
 					 * must be redisplayed (not used). */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
@@ -1025,12 +1028,12 @@ DisplayPolygon(canvas, itemPtr, display, drawable, x, y, width, height)
  */
 
 static void
-PolygonInsert(canvas, itemPtr, beforeThis, obj)
-    Tk_Canvas canvas;		/* Canvas containing text item. */
-    Tk_Item *itemPtr;		/* Line item to be modified. */
-    int beforeThis;		/* Index before which new coordinates
+PolygonInsert(
+    Tk_Canvas canvas,		/* Canvas containing text item. */
+    Tk_Item *itemPtr,		/* Line item to be modified. */
+    int beforeThis,		/* Index before which new coordinates
 				 * are to be inserted. */
-    Tcl_Obj *obj;		/* New coordinates to be inserted. */
+    Tcl_Obj *obj)		/* New coordinates to be inserted. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     int length, objc, i;
@@ -1160,11 +1163,11 @@ PolygonInsert(canvas, itemPtr, beforeThis, obj)
  */
 
 static void
-PolygonDeleteCoords(canvas, itemPtr, first, last)
-    Tk_Canvas canvas;		/* Canvas containing itemPtr. */
-    Tk_Item *itemPtr;		/* Item in which to delete characters. */
-    int first;			/* Index of first character to delete. */
-    int last;			/* Index of last character to delete. */
+PolygonDeleteCoords(
+    Tk_Canvas canvas,		/* Canvas containing itemPtr. */
+    Tk_Item *itemPtr,		/* Item in which to delete characters. */
+    int first,			/* Index of first character to delete. */
+    int last)			/* Index of last character to delete. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     int count, i;
@@ -1228,10 +1231,10 @@ PolygonDeleteCoords(canvas, itemPtr, first, last)
 
 	/* ARGSUSED */
 static double
-PolygonToPoint(canvas, itemPtr, pointPtr)
-    Tk_Canvas canvas;		/* Canvas containing item. */
-    Tk_Item *itemPtr;		/* Item to check against point. */
-    double *pointPtr;		/* Pointer to x and y coordinates. */
+PolygonToPoint(
+    Tk_Canvas canvas,		/* Canvas containing item. */
+    Tk_Item *itemPtr,		/* Item to check against point. */
+    double *pointPtr)		/* Pointer to x and y coordinates. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     double *coordPtr, *polyPoints;
@@ -1421,10 +1424,10 @@ PolygonToPoint(canvas, itemPtr, pointPtr)
 
 	/* ARGSUSED */
 static int
-PolygonToArea(canvas, itemPtr, rectPtr)
-    Tk_Canvas canvas;		/* Canvas containing item. */
-    Tk_Item *itemPtr;		/* Item to check against polygon. */
-    double *rectPtr;		/* Pointer to array of four coordinates
+PolygonToArea(
+    Tk_Canvas canvas,		/* Canvas containing item. */
+    Tk_Item *itemPtr,		/* Item to check against polygon. */
+    double *rectPtr)		/* Pointer to array of four coordinates
 				 * (x1, y1, x2, y2) describing rectangular
 				 * area.  */
 {
@@ -1620,12 +1623,13 @@ PolygonToArea(canvas, itemPtr, rectPtr)
  */
 
 static void
-ScalePolygon(canvas, itemPtr, originX, originY, scaleX, scaleY)
-    Tk_Canvas canvas;			/* Canvas containing polygon. */
-    Tk_Item *itemPtr;			/* Polygon to be scaled. */
-    double originX, originY;		/* Origin about which to scale rect. */
-    double scaleX;			/* Amount to scale in X direction. */
-    double scaleY;			/* Amount to scale in Y direction. */
+ScalePolygon(
+    Tk_Canvas canvas,			/* Canvas containing polygon. */
+    Tk_Item *itemPtr,			/* Polygon to be scaled. */
+    double originX,
+    double originY,		/* Origin about which to scale rect. */
+    double scaleX,			/* Amount to scale in X direction. */
+    double scaleY)			/* Amount to scale in Y direction. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     double *coordPtr;
@@ -1660,14 +1664,14 @@ ScalePolygon(canvas, itemPtr, originX, originY, scaleX, scaleY)
  */
 
 static int
-GetPolygonIndex(interp, canvas, itemPtr, obj, indexPtr)
-    Tcl_Interp *interp;		/* Used for error reporting. */
-    Tk_Canvas canvas;		/* Canvas containing item. */
-    Tk_Item *itemPtr;		/* Item for which the index is being
+GetPolygonIndex(
+    Tcl_Interp *interp,		/* Used for error reporting. */
+    Tk_Canvas canvas,		/* Canvas containing item. */
+    Tk_Item *itemPtr,		/* Item for which the index is being
 				 * specified. */
-    Tcl_Obj *obj;		/* Specification of a particular coord
+    Tcl_Obj *obj,		/* Specification of a particular coord
 				 * in itemPtr's line. */
-    int *indexPtr;		/* Where to store converted index. */
+    int *indexPtr)		/* Where to store converted index. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
     int length;
@@ -1754,10 +1758,11 @@ GetPolygonIndex(interp, canvas, itemPtr, obj, indexPtr)
  */
 
 static void
-TranslatePolygon(canvas, itemPtr, deltaX, deltaY)
-    Tk_Canvas canvas;			/* Canvas containing item. */
-    Tk_Item *itemPtr;			/* Item that is being moved. */
-    double deltaX, deltaY;		/* Amount by which item is to be
+TranslatePolygon(
+    Tk_Canvas canvas,			/* Canvas containing item. */
+    Tk_Item *itemPtr,			/* Item that is being moved. */
+    double deltaX,
+    double deltaY)		/* Amount by which item is to be
 					 * moved. */
 {
     PolygonItem *polyPtr = (PolygonItem *) itemPtr;
@@ -1794,13 +1799,13 @@ TranslatePolygon(canvas, itemPtr, deltaX, deltaY)
  */
 
 static int
-PolygonToPostscript(interp, canvas, itemPtr, prepass)
-    Tcl_Interp *interp;			/* Leave Postscript or error message
+PolygonToPostscript(
+    Tcl_Interp *interp,			/* Leave Postscript or error message
 					 * here. */
-    Tk_Canvas canvas;			/* Information about overall canvas. */
-    Tk_Item *itemPtr;			/* Item for which Postscript is
+    Tk_Canvas canvas,			/* Information about overall canvas. */
+    Tk_Item *itemPtr,			/* Item for which Postscript is
 					 * wanted. */
-    int prepass;			/* 1 means this is a prepass to
+    int prepass)			/* 1 means this is a prepass to
 					 * collect font information;  0 means
 					 * final Postscript is being created. */
 {
