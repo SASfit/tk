@@ -85,13 +85,10 @@ jobs:
         shell: msys2 {0}
         env:
           BUILD_MODE: ${{ matrix.mode }}
-          # interim, until Tk's configure test programs are fixed for
-          # Clang >= 16 (see README.sasfit.md), for the Tk build only
-          TK_CFLAGS: -Wno-error=implicit-function-declaration -Wno-error=implicit-int
         run: |
           (cd "$(dirname "$(which clang)")" && ln -s clang gcc && ln -s clang++ g++)
           sh fetch_tcl.sh
-          CFLAGS="$TK_CFLAGS" sh build.sh
+          sh build.sh
 
 ## Linux/Ubuntu ##
 
@@ -106,7 +103,7 @@ jobs:
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
         env:
           BUILD_MODE: ${{ matrix.mode }}
-          # Clang 15 still accepts the old configure test programs
+          # same compiler as for the SASfit/tcl packages on Linux
           CC: clang-15
           CXX: clang++-15
         run: |
@@ -129,12 +126,9 @@ jobs:
         env:
           BUILD_MODE: ${{ matrix.mode }}
           X11_DIR: /opt/X11
-          # interim, until Tk's configure test programs are fixed for
-          # Clang >= 16 (see README.sasfit.md), for the Tk build only
-          TK_CFLAGS: -Wno-error=implicit-function-declaration -Wno-error=implicit-int
         run: |
           sh fetch_tcl.sh
-          CFLAGS="$TK_CFLAGS" sh build.sh
+          sh build.sh
 
 ## General ##
 

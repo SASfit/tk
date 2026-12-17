@@ -40,7 +40,38 @@ See `git log` for details. In summary:
 | `generic/tk.h`, `generic/tk.decls`, `generic/tkDecls.h`, `generic/tkInt.h`, `generic/*.c` | const correctness for GCC 14 |
 | `generic/tkEntry.c` | variables named `bool` renamed (keyword in C23, GCC 15) |
 | `win/tkWinWm.c` | explicit function pointer cast (GCC 15) |
+| `unix/configure`, `unix/tcl.m4` | test programs fixed for GCC ≥ 14, Clang ≥ 16, C23 (see below) |
 | `build.sh`, `fetch_tcl.sh`, `test.sh`, `clean.sh`, `.github/` | build, test and packaging scripts, CI |
+
+### Silent misconfiguration with modern compilers (fixed)
+
+Some test programs in `unix/configure` (autoconf 2.13) rely on implicit
+function declarations, implicit `int` or the unprototyped declaration
+`extern double strtod();`. Modern compilers reject them, and configure
+interprets a test program that fails to compile as a missing feature,
+without any error:
+
+- `strtod` is considered buggy: `-Dstrtod=fixstrtod`, which only exists in
+  a Tcl library that was misconfigured the same way, so linking `wish`
+  against a correctly built Tcl fails,
+- `STDC_HEADERS` is not defined (`AC_HEADER_STDC`),
+- X11 is not found where it is installed in the compiler's default paths
+  (`AC_PATH_X` calls `XtMalloc()` without a declaration). configure then
+  searches a list of directories; on current Linux systems it ends with
+  `-lX11` anyway, elsewhere the X11 paths may be missing.
+
+This affected e.g. Clang 18 with default settings, GCC 14 and GCC 15. The
+test programs are fixed as in SASfit/tcl: `#include <stdlib.h>` instead of
+the declaration of `strtod`, `int main()`, `return` instead of the undeclared
+`exit()`, and a declaration `char XtMalloc();` in the way autoconf declares
+functions in its link tests. The behaviour of the tests is unchanged. The
+`strtod` test is fixed in `tcl.m4` and identically in `configure`; the tests
+from autoconf 2.13 internal macros (`AC_HEADER_STDC`, `AC_PATH_X`,
+`AC_C_BIGENDIAN`, `AC_C_CHAR_UNSIGNED`) are fixed in `configure` only, so
+**they would need to be re-applied if `configure` is ever regenerated with
+autoconf 2.13**. All edits keep the line count of `configure`.
+
+`win/configure` has no such test programs.
 
 ## Building
 
@@ -110,16 +141,6 @@ skipped by name with a documented reason before the tests become required.
 
 ## Known issues
 
-- **configure misdetection with Clang >= 16 and GCC >= 14**: the test
-  programs in `unix/configure` and `win/configure` (autoconf 2.13) use
-  implicit declarations (`exit()` without `<stdlib.h>`), which current
-  compilers reject. configure then concludes, without an error, that the C
-  library is broken (`AC_HEADER_STDC`, `strtod` test) and selects
-  replacements. Until the test programs are fixed as in SASfit/tcl, CI builds
-  Tk on macOS and Windows with
-  `-Wno-error=implicit-function-declaration -Wno-error=implicit-int`; with
-  these flags, Clang 18's configure results are identical to GCC 13's.
-  Linux CI uses Clang 15, which still accepts the old test programs.
 - **K&R function definitions**: about 1500 `-Wdeprecated-non-prototype`
   warnings with Clang; GCC 15 (C23 by default) and Clang in C23 mode cannot
   compile them. The GCC 14/15 and Clang C23 CI jobs of SASfit/tcl are not

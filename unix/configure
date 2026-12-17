@@ -4405,7 +4405,7 @@ else
   cat > conftest.$ac_ext <<EOF
 #line 4407 "configure"
 #include "confdefs.h"
-main () {
+int main () {
   /* Are we little or big endian?  From Harbison&Steele.  */
   union
   {
@@ -4413,7 +4413,7 @@ main () {
     char c[sizeof (long)];
   } u;
   u.l = 1;
-  exit (u.c[sizeof (long) - 1] == 1);
+  return (u.c[sizeof (long) - 1] == 1);
 }
 EOF
 if { (eval echo configure:4420: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext} && (./conftest; exit) 2>/dev/null
@@ -4686,7 +4686,7 @@ else
 #line 4687 "configure"
 #include "confdefs.h"
 
-		extern double strtod();
+		#include <stdlib.h>
 		int main() {
 		    char *infString="Inf", *nanString="NaN", *spaceString=" ";
 		    char *term;
@@ -4813,8 +4813,8 @@ else
 #define TOUPPER(c) (ISLOWER(c) ? 'A' + ((c) - 'a') : (c))
 #define XOR(e, f) (((e) && !(f)) || (!(e) && (f)))
 int main () { int i; for (i = 0; i < 256; i++)
-if (XOR (islower (i), ISLOWER (i)) || toupper (i) != TOUPPER (i)) exit(2);
-exit (0); }
+if (XOR (islower (i), ISLOWER (i)) || toupper (i) != TOUPPER (i)) return 2;
+return 0; }
 
 EOF
 if { (eval echo configure:4821: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext} && (./conftest; exit) 2>/dev/null
@@ -5261,7 +5261,7 @@ if test "$ac_x_libraries" = NO; then
 cat > conftest.$ac_ext <<EOF
 #line 5263 "configure"
 #include "confdefs.h"
-
+char ${x_direct_test_function}();
 int main() {
 ${x_direct_test_function}()
 ; return 0; }
@@ -5894,8 +5894,8 @@ else
 #if !defined(__STDC__) || __STDC__ != 1
 #define volatile
 #endif
-main() {
-  volatile char c = 255; exit(c < 0);
+int main() {
+  volatile char c = 255; return (c < 0);
 }
 EOF
 if { (eval echo configure:5902: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest${ac_exeext} && (./conftest; exit) 2>/dev/null
