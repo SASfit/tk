@@ -100,11 +100,11 @@ static void FreeClipMask(GC gc) {
  */
 
 GC
-XCreateGC(display, d, mask, values)
-    Display* display;
-    Drawable d;
-    unsigned long mask;
-    XGCValues* values;
+XCreateGC(
+    Display* display,
+    Drawable d,
+    unsigned long mask,
+    XGCValues* values)
 {
     GC gp;
 
@@ -176,11 +176,11 @@ XCreateGC(display, d, mask, values)
  */
 
 int
-XChangeGC(d, gc, mask, values)
-    Display * d;
-    GC gc;
-    unsigned long mask;
-    XGCValues *values;
+XChangeGC(
+    Display * d,
+    GC gc,
+    unsigned long mask,
+    XGCValues *values)
 {
     if (mask & GCFunction) { gc->function = values->function; }
     if (mask & GCPlaneMask) { gc->plane_mask = values->plane_mask; }
@@ -224,9 +224,9 @@ XChangeGC(d, gc, mask, values)
  *----------------------------------------------------------------------
  */
 
-int XFreeGC(d, gc)
-    Display * d;
-    GC gc;
+int XFreeGC(
+    Display * d,
+    GC gc)
 {
     if (gc != None) {
 	FreeClipMask(gc);
@@ -253,32 +253,32 @@ int XFreeGC(d, gc)
  */
 
 int
-XSetForeground(display, gc, foreground)
-    Display *display;
-    GC gc;
-    unsigned long foreground;
+XSetForeground(
+    Display *display,
+    GC gc,
+    unsigned long foreground)
 {
     gc->foreground = foreground;
     return Success;
 }
 
 int
-XSetBackground(display, gc, background)
-    Display *display;
-    GC gc;
-    unsigned long background;
+XSetBackground(
+    Display *display,
+    GC gc,
+    unsigned long background)
 {
     gc->background = background;
     return Success;
 }
 
 int
-XSetDashes(display, gc, dash_offset, dash_list, n)
-    Display* display;
-    GC gc;
-    int dash_offset;
-    _Xconst char* dash_list;
-    int n;
+XSetDashes(
+    Display* display,
+    GC gc,
+    int dash_offset,
+    _Xconst char* dash_list,
+    int n)
 {
     char *p = &(gc->dashes);
 
@@ -298,40 +298,41 @@ XSetDashes(display, gc, dash_offset, dash_list, n)
 }
 
 int
-XSetFunction(display, gc, function)
-    Display *display;
-    GC gc;
-    int function;
+XSetFunction(
+    Display *display,
+    GC gc,
+    int function)
 {
     gc->function = function;
     return Success;
 }
 
 int
-XSetFillRule(display, gc, fill_rule)
-    Display *display;
-    GC gc;
-    int fill_rule;
+XSetFillRule(
+    Display *display,
+    GC gc,
+    int fill_rule)
 {
     gc->fill_rule = fill_rule;
     return Success;
 }
 
 int
-XSetFillStyle(display, gc, fill_style)
-    Display *display;
-    GC gc;
-    int fill_style;
+XSetFillStyle(
+    Display *display,
+    GC gc,
+    int fill_style)
 {
     gc->fill_style = fill_style;
     return Success;
 }
 
 int
-XSetTSOrigin(display, gc, x, y)
-    Display *display;
-    GC gc;
-    int x, y;
+XSetTSOrigin(
+    Display *display,
+    GC gc,
+    int x,
+    int y)
 {
     gc->ts_x_origin = x;
     gc->ts_y_origin = y;
@@ -339,44 +340,43 @@ XSetTSOrigin(display, gc, x, y)
 }
 
 int
-XSetFont(display, gc, font)
-    Display *display;
-    GC gc;
-    Font font;
+XSetFont(
+    Display *display,
+    GC gc,
+    Font font)
 {
     gc->font = font;
     return Success;
 }
 
 int
-XSetArcMode(display, gc, arc_mode)
-    Display *display;
-    GC gc;
-    int arc_mode;
+XSetArcMode(
+    Display *display,
+    GC gc,
+    int arc_mode)
 {
     gc->arc_mode = arc_mode;
     return Success;
 }
 
 int
-XSetStipple(display, gc, stipple)
-    Display *display;
-    GC gc;
-    Pixmap stipple;
+XSetStipple(
+    Display *display,
+    GC gc,
+    Pixmap stipple)
 {
     gc->stipple = stipple;
     return Success;
 }
 
 int
-XSetLineAttributes(display, gc, line_width, line_style, cap_style,
-	join_style)
-    Display *display;
-    GC gc;
-    unsigned int line_width;
-    int line_style;
-    int cap_style;
-    int join_style;
+XSetLineAttributes(
+    Display *display,
+    GC gc,
+    unsigned int line_width,
+    int line_style,
+    int cap_style,
+    int join_style)
 {
     gc->line_width = line_width;
     gc->line_style = line_style;
@@ -386,11 +386,11 @@ XSetLineAttributes(display, gc, line_width, line_style, cap_style,
 }
 
 int
-XSetClipOrigin(display, gc, clip_x_origin, clip_y_origin)
-    Display* display;
-    GC gc;
-    int clip_x_origin;
-    int clip_y_origin;
+XSetClipOrigin(
+    Display* display,
+    GC gc,
+    int clip_x_origin,
+    int clip_y_origin)
 {
     gc->clip_x_origin = clip_x_origin;
     gc->clip_y_origin = clip_y_origin;
@@ -419,10 +419,10 @@ XSetClipOrigin(display, gc, clip_x_origin, clip_y_origin)
  */
 
 void
-TkSetRegion(display, gc, r)
-    Display* display;
-    GC gc;
-    TkRegion r;
+TkSetRegion(
+    Display* display,
+    GC gc,
+    TkRegion r)
 {
     if (r == None) {
 	FreeClipMask(gc);
@@ -438,10 +438,10 @@ TkSetRegion(display, gc, r)
 }
 
 int
-XSetClipMask(display, gc, pixmap)
-    Display* display;
-    GC gc;
-    Pixmap pixmap;
+XSetClipMask(
+    Display* display,
+    GC gc,
+    Pixmap pixmap)
 {
     if (pixmap == None) {
 	FreeClipMask(gc);
@@ -460,45 +460,45 @@ XSetClipMask(display, gc, pixmap)
 
 #if 0
 Cursor
-XCreateFontCursor(display, shape)
-    Display* display;
-    unsigned int shape;
+XCreateFontCursor(
+    Display* display,
+    unsigned int shape)
 {
     return (Cursor) 0;
 }
 
 void
-XDrawImageString(display, d, gc, x, y, string, length)
-    Display* display;
-    Drawable d;
-    GC gc;
-    int x;
-    int y;
-    _Xconst char* string;
-    int length;
+XDrawImageString(
+    Display* display,
+    Drawable d,
+    GC gc,
+    int x,
+    int y,
+    _Xconst char* string,
+    int length)
 {
 }
 #endif
 
 void
-XDrawPoint(display, d, gc, x, y)
-    Display* display;
-    Drawable d;
-    GC gc;
-    int x;
-    int y;
+XDrawPoint(
+    Display* display,
+    Drawable d,
+    GC gc,
+    int x,
+    int y)
 {
     XDrawLine(display, d, gc, x, y, x, y);
 }
 
 void
-XDrawPoints(display, d, gc, points, npoints, mode)
-    Display* display;
-    Drawable d;
-    GC gc;
-    XPoint* points;
-    int npoints;
-    int mode;
+XDrawPoints(
+    Display* display,
+    Drawable d,
+    GC gc,
+    XPoint* points,
+    int npoints,
+    int mode)
 {
     int i;
 
@@ -509,108 +509,107 @@ XDrawPoints(display, d, gc, points, npoints, mode)
 
 #if !defined(MAC_OSX_TK)
 void
-XDrawSegments(display, d, gc, segments, nsegments)
-    Display* display;
-    Drawable d;
-    GC gc;
-    XSegment* segments;
-    int nsegments;
+XDrawSegments(
+    Display* display,
+    Drawable d,
+    GC gc,
+    XSegment* segments,
+    int nsegments)
 {
 }
 #endif
 
 #if 0
 char *
-XFetchBuffer(display, nbytes_return, buffer)
-    Display* display;
-    int* nbytes_return;
-    int buffer;
+XFetchBuffer(
+    Display* display,
+    int* nbytes_return,
+    int buffer)
 {
     return (char *) 0;
 }
 
-Status XFetchName(display, w, window_name_return)
-    Display* display;
-    Window w;
-    char** window_name_return;
+Status XFetchName(
+    Display* display,
+    Window w,
+    char** window_name_return)
 {
     return (Status) 0;
 }
 
-Atom *XListProperties(display, w, num_prop_return)
-    Display* display;
-    Window w;
-    int* num_prop_return;
+Atom *XListProperties(
+    Display* display,
+    Window w,
+    int* num_prop_return)
 {
     return (Atom *) 0;
 }
 
 void
-XMapRaised(display, w)
-    Display* display;
-    Window w;
+XMapRaised(
+    Display* display,
+    Window w)
 {
 }
 
 void
-XPutImage(display, d, gc, image, src_x, src_y, dest_x, dest_y, width, height)
-    Display* display;
-    Drawable d;
-    GC gc;
-    XImage* image;
-    int src_x;
-    int src_y;
-    int dest_x;
-    int dest_y;
-    unsigned int width;
-    unsigned int height;
+XPutImage(
+    Display* display,
+    Drawable d,
+    GC gc,
+    XImage* image,
+    int src_x,
+    int src_y,
+    int dest_x,
+    int dest_y,
+    unsigned int width,
+    unsigned int height)
 {
 }
 
 void
-XQueryTextExtents(display, font_ID, string, nchars, direction_return,
-	font_ascent_return, font_descent_return, overall_return)
-    Display* display;
-    XID font_ID;
-    _Xconst char* string;
-    int nchars;
-    int* direction_return;
-    int* font_ascent_return;
-    int* font_descent_return;
-    XCharStruct* overall_return;
+XQueryTextExtents(
+    Display* display,
+    XID font_ID,
+    _Xconst char* string,
+    int nchars,
+    int* direction_return,
+    int* font_ascent_return,
+    int* font_descent_return,
+    XCharStruct* overall_return)
 {
 }
 
 void
-XReparentWindow(display, w, parent, x, y)
-    Display* display;
-    Window w;
-    Window parent;
-    int x;
-    int y;
+XReparentWindow(
+    Display* display,
+    Window w,
+    Window parent,
+    int x,
+    int y)
 {
 }
 
 void
-XRotateBuffers(display, rotate)
-    Display* display;
-    int rotate;
+XRotateBuffers(
+    Display* display,
+    int rotate)
 {
 }
 
 void
-XStoreBuffer(display, bytes, nbytes, buffer)
-    Display* display;
-    _Xconst char* bytes;
-    int nbytes;
-    int buffer;
+XStoreBuffer(
+    Display* display,
+    _Xconst char* bytes,
+    int nbytes,
+    int buffer)
 {
 }
 
 void
-XUndefineCursor(display, w)
-    Display* display;
-    Window w;
+XUndefineCursor(
+    Display* display,
+    Window w)
 {
 }
 #endif

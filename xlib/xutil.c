@@ -35,10 +35,10 @@
  */
 
 Atom
-XInternAtom(display, atom_name, only_if_exists)
-    Display* display;
-    _Xconst char* atom_name;
-    Bool only_if_exists;
+XInternAtom(
+    Display* display,
+    _Xconst char* atom_name,
+    Bool only_if_exists)
 {
     static Atom atom = XA_LAST_PREDEFINED;
 
@@ -63,11 +63,11 @@ XInternAtom(display, atom_name, only_if_exists)
  */
 
 XVisualInfo *
-XGetVisualInfo(display, vinfo_mask, vinfo_template, nitems_return)
-    Display* display;
-    long vinfo_mask;
-    XVisualInfo* vinfo_template;
-    int* nitems_return;
+XGetVisualInfo(
+    Display* display,
+    long vinfo_mask,
+    XVisualInfo* vinfo_template,
+    int* nitems_return)
 {
     XVisualInfo *info = (XVisualInfo *)ckalloc(sizeof(XVisualInfo));
     info->visual = DefaultVisual(display, 0);

@@ -42,7 +42,7 @@ typedef struct {
  */
 
 TkBorder *
-TkpGetBorder()
+TkpGetBorder(void)
 {
     WinBorder *borderPtr = (WinBorder *) ckalloc(sizeof(WinBorder));
     borderPtr->light2ColorPtr = NULL;
@@ -68,8 +68,8 @@ TkpGetBorder()
  */
 
 void
-TkpFreeBorder(borderPtr)
-    TkBorder *borderPtr;
+TkpFreeBorder(
+    TkBorder *borderPtr)
 {
     WinBorder *winBorderPtr = (WinBorder *) borderPtr;
     if (winBorderPtr->light2ColorPtr) {
@@ -108,16 +108,18 @@ TkpFreeBorder(borderPtr)
  */
 
 void
-Tk_3DVerticalBevel(tkwin, drawable, border, x, y, width, height,
-	leftBevel, relief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    int x, y, width, height;	/* Area of vertical bevel. */
-    int leftBevel;		/* Non-zero means this bevel forms the
+Tk_3DVerticalBevel(
+    Tk_Window tkwin,		/* Window for which border was allocated. */
+    Drawable drawable,		/* X window or pixmap in which to draw. */
+    Tk_3DBorder border,		/* Token for border to draw. */
+    int x,
+    int y,
+    int width,
+    int height,	/* Area of vertical bevel. */
+    int leftBevel,		/* Non-zero means this bevel forms the
 				 * left side of the object;  0 means it
 				 * forms the right side. */
-    int relief;			/* Kind of bevel to draw.  For example,
+    int relief)			/* Kind of bevel to draw.  For example,
 				 * TK_RELIEF_RAISED means interior of
 				 * object should appear higher than
 				 * exterior. */
@@ -193,14 +195,17 @@ Tk_3DVerticalBevel(tkwin, drawable, border, x, y, width, height,
  */
 
 void
-Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
-	leftIn, rightIn, topBevel, relief)
-    Tk_Window tkwin;		/* Window for which border was allocated. */
-    Drawable drawable;		/* X window or pixmap in which to draw. */
-    Tk_3DBorder border;		/* Token for border to draw. */
-    int x, y, width, height;	/* Bounding box of area of bevel.  Height
+Tk_3DHorizontalBevel(
+    Tk_Window tkwin,		/* Window for which border was allocated. */
+    Drawable drawable,		/* X window or pixmap in which to draw. */
+    Tk_3DBorder border,		/* Token for border to draw. */
+    int x,
+    int y,
+    int width,
+    int height,	/* Bounding box of area of bevel.  Height
 				 * gives width of border. */
-    int leftIn, rightIn;	/* Describes whether the left and right
+    int leftIn,
+    int rightIn,	/* Describes whether the left and right
 				 * edges of the bevel angle in or out as
 				 * they go down.  For example, if "leftIn"
 				 * is true, the left side of the bevel
@@ -210,10 +215,10 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
 				 *	  _________
 				 *	   ________
 				 */
-    int topBevel;		/* Non-zero means this bevel forms the
+    int topBevel,		/* Non-zero means this bevel forms the
 				 * top side of the object;  0 means it
 				 * forms the bottom side. */
-    int relief;			/* Kind of bevel to draw.  For example,
+    int relief)			/* Kind of bevel to draw.  For example,
 				 * TK_RELIEF_RAISED means interior of
 				 * object should appear higher than
 				 * exterior. */
@@ -333,9 +338,9 @@ Tk_3DHorizontalBevel(tkwin, drawable, border, x, y, width, height,
  */
 
 void
-TkpGetShadows(borderPtr, tkwin)
-    TkBorder *borderPtr;	/* Information about border. */
-    Tk_Window tkwin;		/* Window where border will be used for
+TkpGetShadows(
+    TkBorder *borderPtr,	/* Information about border. */
+    Tk_Window tkwin)		/* Window where border will be used for
 				 * drawing. */
 {
     XColor lightColor, darkColor;
@@ -540,10 +545,10 @@ TkpGetShadows(borderPtr, tkwin)
  */
 
 COLORREF
-TkWinGetBorderPixels(tkwin, border, which)
-    Tk_Window tkwin;
-    Tk_3DBorder border;
-    int which;			/* One of TK_3D_FLAT_GC, TK_3D_LIGHT_GC,
+TkWinGetBorderPixels(
+    Tk_Window tkwin,
+    Tk_3DBorder border,
+    int which)			/* One of TK_3D_FLAT_GC, TK_3D_LIGHT_GC,
 				 * TK_3D_DARK_GC, TK_3D_LIGHT2, TK_3D_DARK2 */
 {
     WinBorder *borderPtr = (WinBorder *) border;

@@ -34,12 +34,12 @@
  */
 
 Pixmap
-XCreateBitmapFromData(display, d, data, width, height)
-    Display* display;
-    Drawable d;
-    _Xconst char* data;
-    unsigned int width;
-    unsigned int height;
+XCreateBitmapFromData(
+    Display* display,
+    Drawable d,
+    _Xconst char* data,
+    unsigned int width,
+    unsigned int height)
 {
     XImage *ximage;
     GC gc;
