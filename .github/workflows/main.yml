@@ -194,10 +194,10 @@ jobs:
       - name: Start Xvfb (Linux, macOS)
         # The tests need an X server; Xvfb runs without a window manager (as
         # in upstream Tk's CI). On macOS, XQuartz's Xvfb gets only XQuartz's
-        # own X11 fonts (as installed on Linux): with the macOS system
-        # TrueType fonts in the font path, Tk 8.4 asks for scalable fonts with
-        # pixel size 0, which this X server rejects (BadValue), and the test
-        # process exits (known issue, see README.sasfit.md).
+        # own X11 fonts (as installed on Linux): some font tests depend on
+        # the fonts available (e.g. unixfont-2.3 fails with the macOS system
+        # fonts). The system fonts are covered by the regression test step
+        # below.
         if: ${{ !startsWith(matrix.os, 'windows') }}
         shell: sh
         run: |
@@ -270,6 +270,24 @@ jobs:
           SKIP_OS: ${{ startsWith(matrix.os, 'ubuntu') && env.SKIP_X11_LINUX || '' }}
         shell: sh
         run: TK_TEST_SKIP="$SKIP_X11_NO_WM $SKIP_X11 $SKIP_OS" sh test.sh
+
+      - name: Regression test with the macOS system fonts (macOS)
+        # The full test suite uses an Xvfb with only XQuartz's own X11 fonts.
+        # This runs sasfit-font.test against XQuartz's Xvfb with its default
+        # font path, which includes the macOS system fonts (/Library/Fonts,
+        # system_fonts): the X server answers the request to open some of
+        # them with BadValue (seen for Geneva), which terminated Tk 8.4 (see
+        # tests/sasfit-font.test).
+        if: ${{ startsWith(matrix.os, 'macos') }}
+        timeout-minutes: 20
+        env:
+          TK_TEST_LOG: test-results-sysfonts.log
+        shell: sh
+        run: |
+          /opt/X11/bin/Xvfb :98 -screen 0 1280x1024x24 -nolisten tcp > xvfb-sysfonts.log 2>&1 &
+          sleep 3
+          DISPLAY=:98 /opt/X11/bin/xset q | sed -n '/Font Path/,+1p'
+          DISPLAY=:98 sh test.sh 'sasfit-font.test'
 
       - name: Upload test results
         if: always()

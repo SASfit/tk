@@ -1,0 +1,95 @@
+# Commands covered: font actual, font measure (X11 core fonts)
+#
+# SASfit addition (not part of the official Tk 8.4.20 distribution).
+#
+# Regression tests: every font family the X server lists must be usable
+# without the application being terminated by an X error.
+#
+# Background: XQuartz, whose default font path contains the macOS system
+# fonts, answers the request to open some of them with a BadValue error
+# instead of returning no font, e.g. for
+#     -apple-geneva-medium-r-normal--0-*-*-*-*-*-iso8859-1      (no size)
+#     -apple-geneva-medium-r-normal--17-120-100-100-p-0-iso8859-1 (12 pt)
+# XLoadQueryFont() reports only unknown font names (BadName) as a NULL
+# result; other errors went to Xlib's default error handler, which exits
+# the application, e.g. at [font actual {-family Geneva}].
+#
+# The fonts are loaded in a child process, so that an X error terminates
+# only that process and is reported as a test failure with the message of
+# the X error, instead of ending the whole test run.
+#
+# The X server decides whether these tests can fail: with the fonts of a
+# typical Linux X server they pass with and without the fix. CI runs them
+# on macOS additionally against XQuartz's Xvfb with its default font path
+# (see .github/workflows/main.yml). There they failed without the fix in
+# most, but not all runs: XQuartz did not reject Geneva reliably.
+#
+# See the file "license.terms" for information on usage and redistribution
+# of this file, and for a DISCLAIMER OF ALL WARRANTIES.
+
+package require tcltest 2.1
+namespace import -force tcltest::configure
+namespace import -force tcltest::testsDirectory
+configure -testdir [file join [pwd] [file dirname [info script]]]
+configure -loadfile [file join [testsDirectory] constraints.tcl]
+tcltest::loadTestedCommands
+
+# runInChild <script>: runs the script in a child process of the tested
+# interpreter (tktest), returns its output, or the error message of exec
+# (e.g. the X error) if the child failed
+proc runInChild {script} {
+    set file [tcltest::makeFile "wm withdraw .\n$script\nexit 0\n" sasfitFont.tcl]
+    set code [catch {exec [tcltest::interpreter] $file} result]
+    tcltest::removeFile sasfitFont.tcl
+    if {$code} {
+	return "child failed: $result"
+    }
+    return $result
+}
+
+# Loads each font family listed by [font families] plus a few families of
+# the macOS system fonts, with the given size options (none: the size 0 of
+# a font without size), and prints "ok <number of families>" or the
+# families for which a font command returned an error.
+set loadAllFamilies {
+    set families [lsort -unique [concat [font families] \
+	    {Geneva Monaco {Lucida Grande} Helvetica Courier Times}]]
+    set errors {}
+    foreach family $families {
+	set font [concat [list -family $family] $sizeOptions]
+	if {[catch {
+	    font actual $font
+	    font measure $font "Sample text 0123"
+	    font metrics $font -linespace
+	} msg]} {
+	    lappend errors $family $msg
+	}
+    }
+    if {[llength $errors]} {
+	puts "errors: $errors"
+    } else {
+	puts "ok [llength $families]"
+    }
+}
+
+test sasfit-font-1.1 {all font families, no size (size 0)} -constraints unix -body {
+    runInChild "set sizeOptions {}\n$loadAllFamilies"
+} -match glob -result {ok *}
+
+test sasfit-font-1.2 {all font families, size in points} -constraints unix -body {
+    runInChild "set sizeOptions {-size 12}\n$loadAllFamilies"
+} -match glob -result {ok *}
+
+test sasfit-font-1.3 {all font families, size in pixels} -constraints unix -body {
+    runInChild "set sizeOptions {-size -14}\n$loadAllFamilies"
+} -match glob -result {ok *}
+
+test sasfit-font-1.4 {all font families, no size, bold italic} -constraints unix -body {
+    runInChild "set sizeOptions {-weight bold -slant italic}\n$loadAllFamilies"
+} -match glob -result {ok *}
+
+# cleanup
+rename runInChild {}
+unset loadAllFamilies
+::tcltest::cleanupTests
+return
