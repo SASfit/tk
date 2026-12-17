@@ -115,7 +115,7 @@ XVisualIDFromVisual(Visual *visual)
 #define GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS	0x00000004
 int __stdcall GetModuleHandleExW(unsigned int, const char *, void *);
 
-void *Tk_GetHINSTANCE()
+void *Tk_GetHINSTANCE(void)
 {
     void *hInstance = NULL;
 
@@ -157,7 +157,7 @@ TkPutImage(
     return XPutImage(display, d, gc, image, src_x, src_y, dest_x, dest_y, width, height);
 }
 
-TkRegion TkCreateRegion()
+TkRegion TkCreateRegion(void)
 {
     return (TkRegion) XCreateRegion();
 }
