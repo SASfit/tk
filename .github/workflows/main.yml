@@ -27,19 +27,10 @@ concurrency:
 env:
   # Tests skipped in CI (TK_TEST_SKIP, see test.sh), by reason:
   #
-  # X11 (Linux, macOS): no window manager under Xvfb. These tests iconify,
-  # deiconify or withdraw toplevels, or check stacking order and the effects
-  # on mapping; without a window manager 'wm iconify' does not unmap the
-  # window. Upstream Tk 8.6 marks most of them 'withWindowManager'.
-  SKIP_X11_NO_WM: >-
-    pack-18.1 pack-18.2 place-8.1 place-8.2 winfo-9.4 winfo-9.7
-    unixWm-8.4 unixWm-9.3 unixWm-16.3 unixWm-23.5 unixWm-23.6 unixWm-42.1
-    unixWm-50.1 unixWm-50.9 wm-iconify-3.1 wm-stackorder-3.1 wm-state-2.8
-    wm-state-2.9 wm-transient-4.1 wm-transient-4.2 wm-transient-4.3
-  # X11 (Linux, macOS), other environment dependencies:
+  # X11 (Linux, macOS), environment dependencies:
   #   focus-5.1: expects to lose the focus when another application takes
-  #     it with 'focus -force'; under Xvfb without window manager it keeps it
-  #     (passes on Windows); not investigated further
+  #     it with 'focus -force'; under Xvfb it keeps it, with and without
+  #     a window manager (twm) (passes on Windows); not investigated further
   #   main-3.1: expects the interactive prompt '% ' before the error
   #     message, which is printed only if stdin is a terminal (not in CI)
   #   unixWm-45.2, unixWm-45.4: expect the resize increments in
@@ -148,7 +139,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libx11-dev xvfb xauth \
-              xfonts-base xfonts-75dpi xfonts-100dpi xfonts-scalable
+              xfonts-base xfonts-75dpi xfonts-100dpi xfonts-scalable twm
           dpkg -l | grep -E ' gcc| clang'
 
       - name: Building in Linux
@@ -191,28 +182,40 @@ jobs:
           name: config-log_${{ matrix.os }}_${{ matrix.mode }}
           path: config.log
 
-      - name: Start Xvfb (Linux, macOS)
-        # The tests need an X server; Xvfb runs without a window manager (as
-        # in upstream Tk's CI). On macOS, XQuartz's Xvfb gets only XQuartz's
-        # own X11 fonts (as installed on Linux): some font tests depend on
-        # the fonts available (e.g. unixfont-2.3 fails with the macOS system
-        # fonts). The system fonts are covered by the regression test step
-        # below.
+      - name: Start Xvfb and twm (Linux, macOS)
+        # The tests need an X server and a window manager: about 20 tests
+        # iconify, withdraw or restack toplevels, which needs a window
+        # manager (without one, 'wm iconify' does nothing). twm is small and
+        # follows the ICCCM; macOS: twm of XQuartz. Its configuration
+        # .github/scripts/twmrc places new windows automatically (by default
+        # twm waits for a mouse click to place each window).
+        # On macOS, XQuartz's Xvfb gets only XQuartz's own X11 fonts (as
+        # installed on Linux): some font tests depend on the fonts available
+        # (e.g. unixfont-2.3 fails with the macOS system fonts). The system
+        # fonts are covered by the regression test step below.
         if: ${{ !startsWith(matrix.os, 'windows') }}
         shell: sh
         run: |
           if [ -x /opt/X11/bin/Xvfb ]; then
             xvfb=/opt/X11/bin/Xvfb
+            twm=/opt/X11/bin/twm
             f=/opt/X11/share/fonts
             set -- -fp "$f/misc/,$f/Type1/,$f/75dpi/:unscaled,$f/100dpi/:unscaled,$f/75dpi/,$f/100dpi/,built-ins"
           else
             xvfb=Xvfb
+            twm=twm
             set --
           fi
           "$xvfb" :99 -screen 0 1280x1024x24 -nolisten tcp "$@" > xvfb.log 2>&1 &
           echo "DISPLAY=:99" >> $GITHUB_ENV
           sleep 3
           cat xvfb.log
+          DISPLAY=:99 "$twm" -f .github/scripts/twmrc > twm.log 2>&1 &
+          sleep 2
+          if ! pgrep -x twm > /dev/null; then
+            echo "ERROR: twm is not running"; cat twm.log; exit 1
+          fi
+          echo "twm running"
 
       - name: Quick test (Windows)
         if: ${{ startsWith(matrix.os, 'windows') }}
@@ -269,7 +272,7 @@ jobs:
           TK_TEST_RETRY_FAILED: 1
           SKIP_OS: ${{ startsWith(matrix.os, 'ubuntu') && env.SKIP_X11_LINUX || '' }}
         shell: sh
-        run: TK_TEST_SKIP="$SKIP_X11_NO_WM $SKIP_X11 $SKIP_OS" sh test.sh
+        run: TK_TEST_SKIP="$SKIP_X11 $SKIP_OS" sh test.sh
 
       - name: Regression test with the macOS system fonts (macOS)
         # The full test suite uses an Xvfb with only XQuartz's own X11 fonts.

@@ -1,0 +1,7 @@
+# twm configuration for the Tk tests in CI (twm -f .github/scripts/twmrc).
+# By default twm lets the user place each new toplevel window with the
+# mouse and waits for that; in CI nobody clicks, and the test suite hangs.
+# Place new windows automatically instead, and respect the position a
+# program asks for (wm geometry +x+y).
+RandomPlacement
+UsePPosition "on"
