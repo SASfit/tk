@@ -25,6 +25,13 @@ concurrency:
 # release (TCL_REF).
 
 env:
+  # K&R function definitions (removed in C23) must not come back: Clang
+  # (all builds of the Build job) reports them, and calls with arguments of
+  # functions declared without parameters, as errors. Applied at make time
+  # only (TK_EXTRA_WARNINGS, see build.sh): configure's test programs would
+  # fail with -Werror. GCC: see the Compilers job.
+  KNR_ERROR_CLANG: -Werror=deprecated-non-prototype
+
   # Tests skipped in CI (TK_TEST_SKIP, see test.sh), by reason:
   #
   # X11 (Linux, macOS), environment dependencies:
@@ -119,6 +126,7 @@ jobs:
         shell: msys2 {0}
         env:
           BUILD_MODE: ${{ matrix.mode }}
+          TK_EXTRA_WARNINGS: ${{ env.KNR_ERROR_CLANG }}
         run: |
           (cd "$(dirname "$(which clang)")" && ln -s clang gcc && ln -s clang++ g++)
           sh fetch_tcl.sh
@@ -141,6 +149,7 @@ jobs:
           # same compiler as for the SASfit/tcl packages on Linux
           CC: clang-15
           CXX: clang++-15
+          TK_EXTRA_WARNINGS: ${{ env.KNR_ERROR_CLANG }}
         run: |
           sh fetch_tcl.sh
           sh build.sh
@@ -161,6 +170,7 @@ jobs:
         env:
           BUILD_MODE: ${{ matrix.mode }}
           X11_DIR: /opt/X11
+          TK_EXTRA_WARNINGS: ${{ env.KNR_ERROR_CLANG }}
         run: |
           sh fetch_tcl.sh
           sh build.sh
@@ -175,39 +185,10 @@ jobs:
           path: config.log
 
       - name: Start Xvfb and twm (Linux, macOS)
-        # The tests need an X server and a window manager: about 20 tests
-        # iconify, withdraw or restack toplevels, which needs a window
-        # manager (without one, 'wm iconify' does nothing). twm is small and
-        # follows the ICCCM; macOS: twm of XQuartz. Its configuration
-        # .github/scripts/twmrc places new windows automatically (by default
-        # twm waits for a mouse click to place each window).
-        # On macOS, XQuartz's Xvfb gets only XQuartz's own X11 fonts (as
-        # installed on Linux): some font tests depend on the fonts available
-        # (e.g. unixfont-2.3 fails with the macOS system fonts). The system
-        # fonts are covered by the regression test step below.
+        # X server and window manager for the tests, see the script
         if: ${{ !startsWith(matrix.os, 'windows') }}
         shell: sh
-        run: |
-          if [ -x /opt/X11/bin/Xvfb ]; then
-            xvfb=/opt/X11/bin/Xvfb
-            twm=/opt/X11/bin/twm
-            f=/opt/X11/share/fonts
-            set -- -fp "$f/misc/,$f/Type1/,$f/75dpi/:unscaled,$f/100dpi/:unscaled,$f/75dpi/,$f/100dpi/,built-ins"
-          else
-            xvfb=Xvfb
-            twm=twm
-            set --
-          fi
-          "$xvfb" :99 -screen 0 1280x1024x24 -nolisten tcp "$@" > xvfb.log 2>&1 &
-          echo "DISPLAY=:99" >> $GITHUB_ENV
-          sleep 3
-          cat xvfb.log
-          DISPLAY=:99 "$twm" -f .github/scripts/twmrc > twm.log 2>&1 &
-          sleep 2
-          if ! pgrep -x twm > /dev/null; then
-            echo "ERROR: twm is not running"; cat twm.log; exit 1
-          fi
-          echo "twm running"
+        run: sh .github/scripts/start-x11.sh
 
       - name: Quick test (Windows)
         if: ${{ startsWith(matrix.os, 'windows') }}
@@ -313,8 +294,104 @@ jobs:
           path: |
               *.tar.xz
 
+  # Build and test with the newest GCC versions, no packages are published.
+  # GCC 15 compiles C23 by default, which removed K&R function definitions
+  # and gave '()' in function types the meaning '(void)'.
+  Compilers:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['gcc:14', 'gcc:15']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - name: Checking out the repo
+        uses: actions/checkout@v6
+
+      - name: Install X11, Xvfb and twm
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends xz-utils procps libx11-dev \
+              xvfb xauth xfonts-base xfonts-75dpi xfonts-100dpi xfonts-scalable twm
+          gcc --version
+
+      - name: Building
+        env:
+          BUILD_MODE: release
+          CC: gcc
+          CXX: g++
+          # K&R function definitions must not come back (applied at make
+          # time only, configure's test programs would fail with -Werror)
+          TK_EXTRA_WARNINGS: -Werror=old-style-definition
+        run: |
+          sh fetch_tcl.sh
+          sh build.sh
+
+      - name: Upload log for debugging configure step
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: config-log_${{ strategy.job-index }}_compilers
+          path: config.log
+
+      - name: Start Xvfb and twm
+        run: sh .github/scripts/start-x11.sh
+
+      - name: Full test suite
+        timeout-minutes: 30
+        env:
+          TK_TEST_RETRY_FAILED: 1
+        run: TK_TEST_SKIP="$SKIP_X11" sh test.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results_${{ strategy.job-index }}_compilers
+          path: test-results*.log
+
+  # Clang in C23 mode, in which K&R function definitions are a syntax error
+  # and '()' in a function type means '(void)'.
+  Clang-C23:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checking out the repo
+        uses: actions/checkout@v6
+
+      - name: Install X11, Xvfb and twm
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-dev xvfb xauth \
+              xfonts-base xfonts-75dpi xfonts-100dpi xfonts-scalable twm
+          clang --version
+
+      - name: Building
+        env:
+          BUILD_MODE: release
+          CC: clang
+          CFLAGS: -std=gnu2x
+        run: |
+          sh fetch_tcl.sh
+          sh build.sh
+
+      - name: Start Xvfb and twm
+        run: sh .github/scripts/start-x11.sh
+
+      - name: Full test suite
+        timeout-minutes: 30
+        env:
+          TK_TEST_RETRY_FAILED: 1
+        run: TK_TEST_SKIP="$SKIP_X11" sh test.sh
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results_clang-c23
+          path: test-results*.log
+
   Publish:
-    needs: [Build]
+    needs: [Build, Compilers, Clang-C23]
     runs-on: 'ubuntu-latest'
     steps:
       - name: Download package artifacts
