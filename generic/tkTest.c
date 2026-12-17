@@ -248,8 +248,8 @@ extern int		TkplatformtestInit _ANSI_ARGS_((Tcl_Interp *interp));
  */
 
 int
-Tktest_Init(interp)
-    Tcl_Interp *interp;		/* Interpreter for application. */
+Tktest_Init(
+    Tcl_Interp *interp)		/* Interpreter for application. */
 {
     static int initialized = 0;
 
@@ -338,11 +338,11 @@ Tktest_Init(interp)
  */
 
 static int
-TestcbindCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestcbindCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     TkWindow *winPtr;
     Tk_Window tkwin;
@@ -399,12 +399,12 @@ TestcbindCmd(clientData, interp, argc, argv)
 }
 
 static int
-CBindingEvalProc(clientData, interp, eventPtr, tkwin, keySym)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    XEvent *eventPtr;
-    Tk_Window tkwin;
-    KeySym keySym;
+CBindingEvalProc(
+    ClientData clientData,
+    Tcl_Interp *interp,
+    XEvent *eventPtr,
+    Tk_Window tkwin,
+    KeySym keySym)
 {
     CBinding *cbindPtr;
 
@@ -414,8 +414,8 @@ CBindingEvalProc(clientData, interp, eventPtr, tkwin, keySym)
 }
 
 static void
-CBindingFreeProc(clientData)
-    ClientData clientData;
+CBindingFreeProc(
+    ClientData clientData)
 {
     CBinding *cbindPtr = (CBinding *) clientData;
     
@@ -446,11 +446,11 @@ CBindingFreeProc(clientData)
 
 	/* ARGSUSED */
 static int
-TestbitmapObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TestbitmapObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
 
     if (objc < 2) {
@@ -481,11 +481,11 @@ TestbitmapObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static int
-TestborderObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TestborderObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
 
     if (objc < 2) {
@@ -516,11 +516,11 @@ TestborderObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static int
-TestcolorObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TestcolorObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
 
     if (objc < 2) {
@@ -551,11 +551,11 @@ TestcolorObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static int
-TestcursorObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TestcursorObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
 
     if (objc < 2) {
@@ -587,11 +587,11 @@ TestcursorObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static int
-TestdeleteappsCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestdeleteappsCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     NewApp *nextPtr;
 
@@ -624,11 +624,11 @@ TestdeleteappsCmd(clientData, interp, argc, argv)
 
 	/* ARGSUSED */
 static int
-TestobjconfigObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TestobjconfigObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
     static CONST char *options[] = {"alltypes", "chain1", "chain2",
 	    "configerror", "delete", "info", "internal", "new",
@@ -1346,11 +1346,11 @@ TestobjconfigObjCmd(clientData, interp, objc, objv)
 
 	/* ARGSUSED */
 static int
-TrivialConfigObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TrivialConfigObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
     int result = TCL_OK;
     static CONST char *options[] = {
@@ -1456,8 +1456,8 @@ done:
  */
 
 static void
-TrivialCmdDeletedProc(clientData)
-    ClientData clientData;	/* Pointer to widget record for widget. */
+TrivialCmdDeletedProc(
+    ClientData clientData)	/* Pointer to widget record for widget. */
 {
     TrivialCommandHeader *headerPtr = (TrivialCommandHeader *) clientData;
     Tk_Window tkwin = headerPtr->tkwin;
@@ -1495,9 +1495,9 @@ TrivialCmdDeletedProc(clientData)
  */
 
 static void
-TrivialEventProc(clientData, eventPtr)
-    ClientData clientData;	/* Information about window. */
-    XEvent *eventPtr;		/* Information about event. */
+TrivialEventProc(
+    ClientData clientData,	/* Information about window. */
+    XEvent *eventPtr)		/* Information about event. */
 {
     TrivialCommandHeader *headerPtr = (TrivialCommandHeader *) clientData;
 
@@ -1533,11 +1533,11 @@ TrivialEventProc(clientData, eventPtr)
 
 	/* ARGSUSED */
 static int
-TestfontObjCmd(clientData, interp, objc, objv)
-    ClientData clientData;	/* Main window for application. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument objects. */
+TestfontObjCmd(
+    ClientData clientData,	/* Main window for application. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[])	/* Argument objects. */
 {
     static CONST char *options[] = {"counts", "subfonts", (char *) NULL};
     enum option {COUNTS, SUBFONTS};
@@ -1597,17 +1597,17 @@ TestfontObjCmd(clientData, interp, objc, objv)
 	/* ARGSUSED */
 #ifdef USE_OLD_IMAGE
 static int
-ImageCreate(interp, name, argc, argv, typePtr, master, clientDataPtr)
-    Tcl_Interp *interp;		/* Interpreter for application containing
+ImageCreate(
+    Tcl_Interp *interp,		/* Interpreter for application containing
 				 * image. */
-    char *name;			/* Name to use for image. */
-    int argc;			/* Number of arguments. */
-    char **argv;		/* Argument strings for options (doesn't
+    char *name,			/* Name to use for image. */
+    int argc,			/* Number of arguments. */
+    char **argv,		/* Argument strings for options (doesn't
 				 * include image name or type). */
-    Tk_ImageType *typePtr;	/* Pointer to our type record (not used). */
-    Tk_ImageMaster master;	/* Token for image, to be used by us in
+    Tk_ImageType *typePtr,	/* Pointer to our type record (not used). */
+    Tk_ImageMaster master,	/* Token for image, to be used by us in
 				 * later callbacks. */
-    ClientData *clientDataPtr;	/* Store manager's token for image here;
+    ClientData *clientDataPtr)	/* Store manager's token for image here;
 				 * it will be returned in later callbacks. */
 {
     TImageMaster *timPtr;
@@ -1631,17 +1631,17 @@ ImageCreate(interp, name, argc, argv, typePtr, master, clientDataPtr)
     }
 #else
 static int
-ImageCreate(interp, name, objc, objv, typePtr, master, clientDataPtr)
-    Tcl_Interp *interp;		/* Interpreter for application containing
+ImageCreate(
+    Tcl_Interp *interp,		/* Interpreter for application containing
 				 * image. */
-    char *name;			/* Name to use for image. */
-    int objc;			/* Number of arguments. */
-    Tcl_Obj *CONST objv[];	/* Argument strings for options (doesn't
+    char *name,			/* Name to use for image. */
+    int objc,			/* Number of arguments. */
+    Tcl_Obj *CONST objv[],	/* Argument strings for options (doesn't
 				 * include image name or type). */
-    Tk_ImageType *typePtr;	/* Pointer to our type record (not used). */
-    Tk_ImageMaster master;	/* Token for image, to be used by us in
+    Tk_ImageType *typePtr,	/* Pointer to our type record (not used). */
+    Tk_ImageMaster master,	/* Token for image, to be used by us in
 				 * later callbacks. */
-    ClientData *clientDataPtr;	/* Store manager's token for image here;
+    ClientData *clientDataPtr)	/* Store manager's token for image here;
 				 * it will be returned in later callbacks. */
 {
     TImageMaster *timPtr;
@@ -1698,11 +1698,11 @@ ImageCreate(interp, name, objc, objv, typePtr, master, clientDataPtr)
 
 	/* ARGSUSED */
 static int
-ImageCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+ImageCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     TImageMaster *timPtr = (TImageMaster *) clientData;
     int x, y, width, height;
@@ -1757,10 +1757,10 @@ ImageCmd(clientData, interp, argc, argv)
  */
 
 static ClientData
-ImageGet(tkwin, clientData)
-    Tk_Window tkwin;		/* Token for window in which image will
+ImageGet(
+    Tk_Window tkwin,		/* Token for window in which image will
 				 * be used. */
-    ClientData clientData;	/* Pointer to TImageMaster for image. */
+    ClientData clientData)	/* Pointer to TImageMaster for image. */
 {
     TImageMaster *timPtr = (TImageMaster *) clientData;
     TImageInstance *instPtr;
@@ -1798,15 +1798,17 @@ ImageGet(tkwin, clientData)
  */
 
 static void
-ImageDisplay(clientData, display, drawable, imageX, imageY, width, height,
-	drawableX, drawableY)
-    ClientData clientData;	/* Pointer to TImageInstance for image. */
-    Display *display;		/* Display to use for drawing. */
-    Drawable drawable;		/* Where to redraw image. */
-    int imageX, imageY;		/* Origin of area to redraw, relative to
+ImageDisplay(
+    ClientData clientData,	/* Pointer to TImageInstance for image. */
+    Display *display,		/* Display to use for drawing. */
+    Drawable drawable,		/* Where to redraw image. */
+    int imageX,
+    int imageY,		/* Origin of area to redraw, relative to
 				 * origin of image. */
-    int width, height;		/* Dimensions of area to redraw. */
-    int drawableX, drawableY;	/* Coordinates in drawable corresponding to
+    int width,
+    int height,		/* Dimensions of area to redraw. */
+    int drawableX,
+    int drawableY)	/* Coordinates in drawable corresponding to
 				 * imageX and imageY. */
 {
     TImageInstance *instPtr = (TImageInstance *) clientData;
@@ -1850,9 +1852,9 @@ ImageDisplay(clientData, display, drawable, imageX, imageY, width, height,
  */
 
 static void
-ImageFree(clientData, display)
-    ClientData clientData;	/* Pointer to TImageInstance for instance. */
-    Display *display;		/* Display where image was to be drawn. */
+ImageFree(
+    ClientData clientData,	/* Pointer to TImageInstance for instance. */
+    Display *display)		/* Display where image was to be drawn. */
 {
     TImageInstance *instPtr = (TImageInstance *) clientData;
     char buffer[200];
@@ -1883,8 +1885,8 @@ ImageFree(clientData, display)
  */
 
 static void
-ImageDelete(clientData)
-    ClientData clientData;	/* Pointer to TImageMaster for image.  When
+ImageDelete(
+    ClientData clientData)	/* Pointer to TImageMaster for image.  When
 				 * this procedure is called, no more
 				 * instances exist. */
 {
@@ -1921,11 +1923,11 @@ ImageDelete(clientData)
 
 	/* ARGSUSED */
 static int
-TestmakeexistCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestmakeexistCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     Tk_Window mainWin = (Tk_Window) clientData;
     int i;
@@ -1963,11 +1965,11 @@ TestmakeexistCmd(clientData, interp, argc, argv)
 	/* ARGSUSED */
 #if !(defined(__WIN32__) || defined(MAC_OSX_TK))
 static int
-TestmenubarCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestmenubarCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
 #ifdef __UNIX__
     Tk_Window mainWin = (Tk_Window) clientData;
@@ -2032,11 +2034,11 @@ TestmenubarCmd(clientData, interp, argc, argv)
 
 #if defined(__WIN32__) || defined(MAC_OSX_TK)
 static int
-TestmetricsCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestmetricsCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     char buf[TCL_INTEGER_SPACE];
     int val;
@@ -2105,11 +2107,11 @@ TestmetricsCmd(clientData, interp, argc, argv)
 
 	/* ARGSUSED */
 static int
-TestpropCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestpropCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     Tk_Window mainWin = (Tk_Window) clientData;
     int result, actualFormat;
@@ -2184,11 +2186,11 @@ TestpropCmd(clientData, interp, argc, argv)
 	/* ARGSUSED */
 #if !(defined(__WIN32__) || defined(MAC_OSX_TK))
 static int
-TestsendCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestsendCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     TkWindow *winPtr = (TkWindow *) clientData;
 
@@ -2297,11 +2299,11 @@ TestsendCmd(clientData, interp, argc, argv)
  */
 
 static int
-TesttextCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TesttextCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     TkText *textPtr;
     size_t len;
@@ -2378,11 +2380,11 @@ TesttextCmd(clientData, interp, argc, argv)
 
 	/* ARGSUSED */
 static int
-TestwrapperCmd(clientData, interp, argc, argv)
-    ClientData clientData;		/* Main window for application. */
-    Tcl_Interp *interp;			/* Current interpreter. */
-    int argc;				/* Number of arguments. */
-    CONST char **argv;			/* Argument strings. */
+TestwrapperCmd(
+    ClientData clientData,		/* Main window for application. */
+    Tcl_Interp *interp,			/* Current interpreter. */
+    int argc,				/* Number of arguments. */
+    CONST char **argv)			/* Argument strings. */
 {
     TkWindow *winPtr, *wrapperPtr;
     Tk_Window tkwin;
@@ -2437,16 +2439,15 @@ TestwrapperCmd(clientData, interp, argc, argv)
  */
 
 static int
-CustomOptionSet(clientData,interp, tkwin, value, recordPtr, internalOffset,
-	saveInternalPtr, flags)
-    ClientData clientData;
-    Tcl_Interp *interp;
-    Tk_Window tkwin;
-    Tcl_Obj **value;
-    char *recordPtr;
-    int internalOffset;
-    char *saveInternalPtr;
-    int flags;
+CustomOptionSet(
+    ClientData clientData,
+    Tcl_Interp *interp,
+    Tk_Window tkwin,
+    Tcl_Obj **value,
+    char *recordPtr,
+    int internalOffset,
+    char *saveInternalPtr,
+    int flags)
 {
     int objEmpty, length;
     char *new, *string, *internalPtr;
@@ -2500,31 +2501,31 @@ CustomOptionSet(clientData,interp, tkwin, value, recordPtr, internalOffset,
 }
 
 static Tcl_Obj *
-CustomOptionGet(clientData, tkwin, recordPtr, internalOffset)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *recordPtr;
-    int internalOffset;
+CustomOptionGet(
+    ClientData clientData,
+    Tk_Window tkwin,
+    char *recordPtr,
+    int internalOffset)
 {
     return (Tcl_NewStringObj(*(char **)(recordPtr + internalOffset), -1));
 }
 
 static void
-CustomOptionRestore(clientData, tkwin, internalPtr, saveInternalPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *internalPtr;
-    char *saveInternalPtr;
+CustomOptionRestore(
+    ClientData clientData,
+    Tk_Window tkwin,
+    char *internalPtr,
+    char *saveInternalPtr)
 {
     *(char **)internalPtr = *(char **)saveInternalPtr;
     return;
 }
 
 static void
-CustomOptionFree(clientData, tkwin, internalPtr)
-    ClientData clientData;
-    Tk_Window tkwin;
-    char *internalPtr;
+CustomOptionFree(
+    ClientData clientData,
+    Tk_Window tkwin,
+    char *internalPtr)
 {
     if (*(char **)internalPtr != NULL) {
 	ckfree(*(char **)internalPtr);

@@ -406,8 +406,8 @@ static void		TextInvalidateRegion _ANSI_ARGS_((TkText *textPtr,
  */
 
 void
-TkTextCreateDInfo(textPtr)
-    TkText *textPtr;		/* Overall information for text widget. */
+TkTextCreateDInfo(
+    TkText *textPtr)		/* Overall information for text widget. */
 {
     register TextDInfo *dInfoPtr;
     XGCValues gcValues;
@@ -454,8 +454,8 @@ TkTextCreateDInfo(textPtr)
  */
 
 void
-TkTextFreeDInfo(textPtr)
-    TkText *textPtr;		/* Overall information for text widget. */
+TkTextFreeDInfo(
+    TkText *textPtr)		/* Overall information for text widget. */
 {
     register TextDInfo *dInfoPtr = textPtr->dInfoPtr;
 
@@ -497,9 +497,9 @@ TkTextFreeDInfo(textPtr)
  */
 
 static TextStyle *
-GetStyle(textPtr, indexPtr)
-    TkText *textPtr;		/* Overall information about text widget. */
-    TkTextIndex *indexPtr;	/* The character in the text for which
+GetStyle(
+    TkText *textPtr,		/* Overall information about text widget. */
+    TkTextIndex *indexPtr)	/* The character in the text for which
 				 * display information is wanted. */
 {
     TkTextTag **tagPtrs;
@@ -740,9 +740,9 @@ GetStyle(textPtr, indexPtr)
  */
 
 static void
-FreeStyle(textPtr, stylePtr)
-    TkText *textPtr;			/* Information about overall widget. */
-    register TextStyle *stylePtr;	/* Information about style to free. */
+FreeStyle(
+    TkText *textPtr,			/* Information about overall widget. */
+    register TextStyle *stylePtr)	/* Information about style to free. */
 
 {
     stylePtr->refCount--;
@@ -778,9 +778,9 @@ FreeStyle(textPtr, stylePtr)
  */
 
 static DLine *
-LayoutDLine(textPtr, indexPtr)
-    TkText *textPtr;		/* Overall information about text widget. */
-    TkTextIndex *indexPtr;	/* Beginning of display line.  May not
+LayoutDLine(
+    TkText *textPtr,		/* Overall information about text widget. */
+    TkTextIndex *indexPtr)	/* Beginning of display line.  May not
 				 * necessarily point to a character segment. */
 {
     register DLine *dlPtr;		/* New display line. */
@@ -1244,8 +1244,8 @@ LayoutDLine(textPtr, indexPtr)
  */
 
 static void
-UpdateDisplayInfo(textPtr)
-    TkText *textPtr;			/* Text widget to update. */
+UpdateDisplayInfo(
+    TkText *textPtr)			/* Text widget to update. */
 {
     register TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     register DLine *dlPtr, *prevPtr;
@@ -1614,14 +1614,14 @@ UpdateDisplayInfo(textPtr)
  */
 
 static void
-FreeDLines(textPtr, firstPtr, lastPtr, unlink)
-    TkText *textPtr;			/* Information about overall text
+FreeDLines(
+    TkText *textPtr,			/* Information about overall text
 					 * widget. */
-    register DLine *firstPtr;		/* Pointer to first DLine to free up. */
-    DLine *lastPtr;			/* Pointer to DLine just after last
+    register DLine *firstPtr,		/* Pointer to first DLine to free up. */
+    DLine *lastPtr,			/* Pointer to DLine just after last
 					 * one to free (NULL means everything
 					 * starting with firstPtr). */
-    int unlink;				/* 1 means DLines are currently linked
+    int unlink)				/* 1 means DLines are currently linked
 					 * into the list rooted at
 					 * textPtr->dInfoPtr->dLinePtr and
 					 * they have to be unlinked.  0 means
@@ -1679,12 +1679,12 @@ FreeDLines(textPtr, firstPtr, lastPtr, unlink)
  */
 
 static void
-DisplayDLine(textPtr, dlPtr, prevPtr, pixmap)
-    TkText *textPtr;		/* Text widget in which to draw line. */
-    register DLine *dlPtr;	/* Information about line to draw. */
-    DLine *prevPtr;		/* Line just before one to draw, or NULL
+DisplayDLine(
+    TkText *textPtr,		/* Text widget in which to draw line. */
+    register DLine *dlPtr,	/* Information about line to draw. */
+    DLine *prevPtr,		/* Line just before one to draw, or NULL
 				 * if dlPtr is the top line. */
-    Pixmap pixmap;		/* Pixmap to use for double-buffering.
+    Pixmap pixmap)		/* Pixmap to use for double-buffering.
 				 * Caller must make sure it's large enough
 				 * to hold line. */
 {
@@ -1838,12 +1838,12 @@ DisplayDLine(textPtr, dlPtr, prevPtr, pixmap)
  */
 
 static void
-DisplayLineBackground(textPtr, dlPtr, prevPtr, pixmap)
-    TkText *textPtr;		/* Text widget containing line. */
-    register DLine *dlPtr;	/* Information about line to draw. */
-    DLine *prevPtr;		/* Line just above dlPtr, or NULL if dlPtr
+DisplayLineBackground(
+    TkText *textPtr,		/* Text widget containing line. */
+    register DLine *dlPtr,	/* Information about line to draw. */
+    DLine *prevPtr,		/* Line just above dlPtr, or NULL if dlPtr
 				 * is the top-most line in the window. */
-    Pixmap pixmap;		/* Pixmap to use for double-buffering.
+    Pixmap pixmap)		/* Pixmap to use for double-buffering.
 				 * Caller must make sure it's large enough
 				 * to hold line.  Caller must also have
 				 * filled it with the background color for
@@ -2206,8 +2206,8 @@ DisplayLineBackground(textPtr, dlPtr, prevPtr, pixmap)
  */
 
 static void
-DisplayText(clientData)
-    ClientData clientData;	/* Information about widget. */
+DisplayText(
+    ClientData clientData)	/* Information about widget. */
 {
     register TkText *textPtr = (TkText *) clientData;
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -2606,8 +2606,8 @@ end:
 
 	/* ARGSUSED */
 void
-TkTextEventuallyRepick(textPtr)
-    TkText *textPtr;		/* Widget record for text widget. */
+TkTextEventuallyRepick(
+    TkText *textPtr)		/* Widget record for text widget. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
 
@@ -2638,12 +2638,14 @@ TkTextEventuallyRepick(textPtr)
 
 	/* ARGSUSED */
 void
-TkTextRedrawRegion(textPtr, x, y, width, height)
-    TkText *textPtr;		/* Widget record for text widget. */
-    int x, y;			/* Coordinates of upper-left corner of area
+TkTextRedrawRegion(
+    TkText *textPtr,		/* Widget record for text widget. */
+    int x,
+    int y,			/* Coordinates of upper-left corner of area
 				 * to be redrawn, in pixels relative to
 				 * textPtr's window. */
-    int width, height;		/* Width and height of area to be redrawn. */
+    int width,
+    int height)		/* Width and height of area to be redrawn. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     TkRegion damageRgn = TkCreateRegion();
@@ -2681,9 +2683,9 @@ TkTextRedrawRegion(textPtr, x, y, width, height)
  */
 
 static void
-TextInvalidateRegion(textPtr, region)
-    TkText *textPtr;		/* Widget record for text widget. */
-    TkRegion region;		/* Region of area to redraw. */
+TextInvalidateRegion(
+    TkText *textPtr,		/* Widget record for text widget. */
+    TkRegion region)		/* Region of area to redraw. */
 {
     register DLine *dlPtr;
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -2747,10 +2749,10 @@ TextInvalidateRegion(textPtr, region)
  */
 
 void
-TkTextChanged(textPtr, index1Ptr, index2Ptr)
-    TkText *textPtr;		/* Widget record for text widget. */
-    TkTextIndex *index1Ptr;	/* Index of first character to redisplay. */
-    TkTextIndex *index2Ptr;	/* Index of character just after last one
+TkTextChanged(
+    TkText *textPtr,		/* Widget record for text widget. */
+    TkTextIndex *index1Ptr,	/* Index of first character to redisplay. */
+    TkTextIndex *index2Ptr)	/* Index of character just after last one
 				 * to redisplay. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -2827,16 +2829,16 @@ TkTextChanged(textPtr, index1Ptr, index2Ptr)
  */
 
 void
-TkTextRedrawTag(textPtr, index1Ptr, index2Ptr, tagPtr, withTag)
-    TkText *textPtr;		/* Widget record for text widget. */
-    TkTextIndex *index1Ptr;	/* First character in range to consider
+TkTextRedrawTag(
+    TkText *textPtr,		/* Widget record for text widget. */
+    TkTextIndex *index1Ptr,	/* First character in range to consider
 				 * for redisplay.  NULL means start at
 				 * beginning of text. */
-    TkTextIndex *index2Ptr;	/* Character just after last one to consider
+    TkTextIndex *index2Ptr,	/* Character just after last one to consider
 				 * for redisplay.  NULL means process all
 				 * the characters in the text. */
-    TkTextTag *tagPtr;		/* Information about tag. */
-    int withTag;		/* 1 means redraw characters that have the
+    TkTextTag *tagPtr,		/* Information about tag. */
+    int withTag)		/* 1 means redraw characters that have the
 				 * tag, 0 means redraw those without. */
 {
     register DLine *dlPtr;
@@ -2988,8 +2990,8 @@ TkTextRedrawTag(textPtr, index1Ptr, index2Ptr, tagPtr, withTag)
  */
 
 void
-TkTextRelayoutWindow(textPtr)
-    TkText *textPtr;		/* Widget record for text widget. */
+TkTextRelayoutWindow(
+    TkText *textPtr)		/* Widget record for text widget. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     GC new;
@@ -3089,11 +3091,11 @@ TkTextRelayoutWindow(textPtr)
  */
 
 void
-TkTextSetYView(textPtr, indexPtr, pickPlace)
-    TkText *textPtr;		/* Widget record for text widget. */
-    TkTextIndex *indexPtr;	/* Position that is to appear somewhere
+TkTextSetYView(
+    TkText *textPtr,		/* Widget record for text widget. */
+    TkTextIndex *indexPtr,	/* Position that is to appear somewhere
 				 * in the view. */
-    int pickPlace;		/* 0 means topLine must appear at top of
+    int pickPlace)		/* 0 means topLine must appear at top of
 				 * screen.  1 means we get to pick where it
 				 * appears:  minimize screen motion or else
 				 * display line at center of screen. */
@@ -3239,14 +3241,14 @@ TkTextSetYView(textPtr, indexPtr, pickPlace)
  */
 
 static void
-MeasureUp(textPtr, srcPtr, distance, dstPtr)
-    TkText *textPtr;		/* Text widget in which to measure. */
-    TkTextIndex *srcPtr;	/* Index of character from which to start
+MeasureUp(
+    TkText *textPtr,		/* Text widget in which to measure. */
+    TkTextIndex *srcPtr,	/* Index of character from which to start
 				 * measuring. */
-    int distance;		/* Vertical distance in pixels measured
+    int distance,		/* Vertical distance in pixels measured
 				 * from the pixel just below the lowest
 				 * one in srcPtr's line. */
-    TkTextIndex *dstPtr;	/* Index to fill in with result. */
+    TkTextIndex *dstPtr)	/* Index to fill in with result. */
 {
     int lineNum;		/* Number of current line. */
     int bytesToCount;		/* Maximum number of bytes to measure in
@@ -3337,11 +3339,11 @@ MeasureUp(textPtr, srcPtr, distance, dstPtr)
  */
 
 int
-TkTextSeeCmd(textPtr, interp, argc, argv)
-    TkText *textPtr;		/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
+TkTextSeeCmd(
+    TkText *textPtr,		/* Information about text widget. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int argc,			/* Number of arguments. */
+    CONST char **argv)		/* Argument strings.  Someone else has already
 				 * parsed this command enough to know that
 				 * argv[1] is "see". */
 {
@@ -3470,11 +3472,11 @@ TkTextSeeCmd(textPtr, interp, argc, argv)
  */
 
 int
-TkTextXviewCmd(textPtr, interp, argc, argv)
-    TkText *textPtr;		/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
+TkTextXviewCmd(
+    TkText *textPtr,		/* Information about text widget. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int argc,			/* Number of arguments. */
+    CONST char **argv)		/* Argument strings.  Someone else has already
 				 * parsed this command enough to know that
 				 * argv[1] is "xview". */
 {
@@ -3547,9 +3549,9 @@ TkTextXviewCmd(textPtr, interp, argc, argv)
  */
 
 static void
-ScrollByLines(textPtr, offset)
-    TkText *textPtr;		/* Widget to scroll. */
-    int offset;			/* Amount by which to scroll, in *screen*
+ScrollByLines(
+    TkText *textPtr,		/* Widget to scroll. */
+    int offset)			/* Amount by which to scroll, in *screen*
 				 * lines.  Positive means that information
 				 * later in text becomes visible, negative
 				 * means that information earlier in the
@@ -3658,11 +3660,11 @@ ScrollByLines(textPtr, offset)
  */
 
 int
-TkTextYviewCmd(textPtr, interp, argc, argv)
-    TkText *textPtr;		/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
+TkTextYviewCmd(
+    TkText *textPtr,		/* Information about text widget. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int argc,			/* Number of arguments. */
+    CONST char **argv)		/* Argument strings.  Someone else has already
 				 * parsed this command enough to know that
 				 * argv[1] is "yview". */
 {
@@ -3824,11 +3826,11 @@ TkTextYviewCmd(textPtr, interp, argc, argv)
  */
 
 int
-TkTextScanCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
+TkTextScanCmd(
+    register TkText *textPtr,	/* Information about text widget. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int argc,			/* Number of arguments. */
+    CONST char **argv)		/* Argument strings.  Someone else has already
 				 * parsed this command enough to know that
 				 * argv[1] is "scan". */
 {
@@ -3938,12 +3940,12 @@ TkTextScanCmd(textPtr, interp, argc, argv)
  */
 
 static void
-GetXView(interp, textPtr, report)
-    Tcl_Interp *interp;			/* If "report" is FALSE, string
+GetXView(
+    Tcl_Interp *interp,			/* If "report" is FALSE, string
 					 * describing visible range gets
 					 * stored in the interp's result. */
-    TkText *textPtr;			/* Information about text widget. */
-    int report;				/* Non-zero means report info to
+    TkText *textPtr,			/* Information about text widget. */
+    int report)				/* Non-zero means report info to
 					 * scrollbar if it has changed. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -4010,12 +4012,12 @@ GetXView(interp, textPtr, report)
  */
 
 static void
-GetYView(interp, textPtr, report)
-    Tcl_Interp *interp;			/* If "report" is FALSE, string
+GetYView(
+    Tcl_Interp *interp,			/* If "report" is FALSE, string
 					 * describing visible range gets
 					 * stored in the interp's result. */
-    TkText *textPtr;			/* Information about text widget. */
-    int report;				/* Non-zero means report info to
+    TkText *textPtr,			/* Information about text widget. */
+    int report)				/* Non-zero means report info to
 					 * scrollbar if it has changed. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -4090,10 +4092,10 @@ GetYView(interp, textPtr, report)
  */
 
 static DLine *
-FindDLine(dlPtr, indexPtr)
-    register DLine *dlPtr;	/* Pointer to first in list of DLines
+FindDLine(
+    register DLine *dlPtr,	/* Pointer to first in list of DLines
 				 * to search. */
-    TkTextIndex *indexPtr;	/* Index of desired character. */
+    TkTextIndex *indexPtr)	/* Index of desired character. */
 {
     TkTextLine *linePtr;
 
@@ -4161,11 +4163,12 @@ FindDLine(dlPtr, indexPtr)
  */
 
 void
-TkTextPixelIndex(textPtr, x, y, indexPtr)
-    TkText *textPtr;		/* Widget record for text widget. */
-    int x, y;			/* Pixel coordinates of point in widget's
+TkTextPixelIndex(
+    TkText *textPtr,		/* Widget record for text widget. */
+    int x,
+    int y,			/* Pixel coordinates of point in widget's
 				 * window. */
-    TkTextIndex *indexPtr;	/* This index gets filled in with the
+    TkTextIndex *indexPtr)	/* This index gets filled in with the
 				 * index of the character nearest to (x,y). */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -4277,13 +4280,15 @@ TkTextPixelIndex(textPtr, x, y, indexPtr)
  */
 
 int
-TkTextCharBbox(textPtr, indexPtr, xPtr, yPtr, widthPtr, heightPtr)
-    TkText *textPtr;		/* Widget record for text widget. */
-    TkTextIndex *indexPtr;	/* Index of character whose bounding
+TkTextCharBbox(
+    TkText *textPtr,		/* Widget record for text widget. */
+    TkTextIndex *indexPtr,	/* Index of character whose bounding
 				 * box is desired. */
-    int *xPtr, *yPtr;		/* Filled with character's upper-left
+    int *xPtr,
+    int *yPtr,		/* Filled with character's upper-left
 				 * coordinate. */
-    int *widthPtr, *heightPtr;	/* Filled in with character's dimensions. */
+    int *widthPtr,
+    int *heightPtr)	/* Filled in with character's dimensions. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
     DLine *dlPtr;
@@ -4386,14 +4391,16 @@ TkTextCharBbox(textPtr, indexPtr, xPtr, yPtr, widthPtr, heightPtr)
  */
 
 int
-TkTextDLineInfo(textPtr, indexPtr, xPtr, yPtr, widthPtr, heightPtr, basePtr)
-    TkText *textPtr;		/* Widget record for text widget. */
-    TkTextIndex *indexPtr;	/* Index of character whose bounding
+TkTextDLineInfo(
+    TkText *textPtr,		/* Widget record for text widget. */
+    TkTextIndex *indexPtr,	/* Index of character whose bounding
 				 * box is desired. */
-    int *xPtr, *yPtr;		/* Filled with line's upper-left
+    int *xPtr,
+    int *yPtr,		/* Filled with line's upper-left
 				 * coordinate. */
-    int *widthPtr, *heightPtr;	/* Filled in with line's dimensions. */
-    int *basePtr;		/* Filled in with the baseline position,
+    int *widthPtr,
+    int *heightPtr,	/* Filled in with line's dimensions. */
+    int *basePtr)		/* Filled in with the baseline position,
 				 * measured as an offset down from *yPtr. */
 {
     TextDInfo *dInfoPtr = textPtr->dInfoPtr;
@@ -4431,23 +4438,23 @@ TkTextDLineInfo(textPtr, indexPtr, xPtr, yPtr, widthPtr, heightPtr, basePtr)
 }
 
 static void
-ElideBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int index;				/* Index of desired character within
+ElideBboxProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk containing desired char. */
+    int index,				/* Index of desired character within
 					 * the chunk. */
-    int y;				/* Topmost pixel in area allocated
+    int y,				/* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Height of line, in pixels. */
-    int baseline;			/* Location of line's baseline, in
+    int lineHeight,			/* Height of line, in pixels. */
+    int baseline,			/* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+    int *xPtr,
+    int *yPtr,			/* Gets filled in with coords of
 					 * character's upper-left pixel. 
 					 * X-coord is in same coordinate
 					 * system as chunkPtr->x. */
-    int *widthPtr;			/* Gets filled in with width of
+    int *widthPtr,			/* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+    int *heightPtr)			/* Gets filled in with height of
 					 * character, in pixels. */
 {
     *xPtr = chunkPtr->x;
@@ -4457,9 +4464,9 @@ ElideBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
 
 
 static int
-ElideMeasureProc(chunkPtr, x)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired coord. */
-    int x;				/* X-coordinate, in same coordinate
+ElideMeasureProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk containing desired coord. */
+    int x)				/* X-coordinate, in same coordinate
 					 * system as chunkPtr->x. */
 {
     return 0 /*chunkPtr->numBytes - 1*/;
@@ -4489,23 +4496,22 @@ ElideMeasureProc(chunkPtr, x)
  */
 
 int
-TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Index of first character to lay out
+TkTextCharLayoutProc(
+    TkText *textPtr,		/* Text widget being layed out. */
+    TkTextIndex *indexPtr,	/* Index of first character to lay out
 				 * (corresponds to segPtr and offset). */
-    TkTextSegment *segPtr;	/* Segment being layed out. */
-    int byteOffset;		/* Byte offset within segment of first
+    TkTextSegment *segPtr,	/* Segment being layed out. */
+    int byteOffset,		/* Byte offset within segment of first
 				 * character to consider. */
-    int maxX;			/* Chunk must not occupy pixels at this
+    int maxX,			/* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxBytes;		/* Chunk must not include more than this
+    int maxBytes,		/* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+    int noCharsYet,		/* Non-zero means no characters have been
 				 * assigned to this display line yet. */
-    TkWrapMode wrapMode;	/* How to handle line wrapping: TEXT_WRAPMODE_CHAR,
+    TkWrapMode wrapMode,	/* How to handle line wrapping: TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE, or TEXT_WRAPMODE_WORD. */
-    register TkTextDispChunk *chunkPtr;
+    register TkTextDispChunk *chunkPtr)
 				/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
@@ -4641,20 +4647,20 @@ TkTextCharLayoutProc(textPtr, indexPtr, segPtr, byteOffset, maxX, maxBytes,
  */
 
 static void
-CharDisplayProc(chunkPtr, x, y, height, baseline, display, dst, screenY)
-    TkTextDispChunk *chunkPtr;		/* Chunk that is to be drawn. */
-    int x;				/* X-position in dst at which to
+CharDisplayProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk that is to be drawn. */
+    int x,				/* X-position in dst at which to
 					 * draw this chunk (may differ from
 					 * the x-position in the chunk because
 					 * of scrolling). */
-    int y;				/* Y-position at which to draw this
+    int y,				/* Y-position at which to draw this
 					 * chunk in dst. */
-    int height;				/* Total height of line. */
-    int baseline;			/* Offset of baseline from y. */
-    Display *display;			/* Display to use for drawing. */
-    Drawable dst;			/* Pixmap or window in which to draw
+    int height,				/* Total height of line. */
+    int baseline,			/* Offset of baseline from y. */
+    Display *display,			/* Display to use for drawing. */
+    Drawable dst,			/* Pixmap or window in which to draw
 					 * chunk. */
-    int screenY;			/* Y-coordinate in text window that
+    int screenY)			/* Y-coordinate in text window that
 					 * corresponds to y. */
 {
     CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
@@ -4739,10 +4745,10 @@ CharDisplayProc(chunkPtr, x, y, height, baseline, display, dst, screenY)
  */
 
 static void
-CharUndisplayProc(textPtr, chunkPtr)
-    TkText *textPtr;			/* Overall information about text
+CharUndisplayProc(
+    TkText *textPtr,			/* Overall information about text
 					 * widget. */
-    TkTextDispChunk *chunkPtr;		/* Chunk that is about to be freed. */
+    TkTextDispChunk *chunkPtr)		/* Chunk that is about to be freed. */
 {
     CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
 
@@ -4768,9 +4774,9 @@ CharUndisplayProc(textPtr, chunkPtr)
  */
 
 static int
-CharMeasureProc(chunkPtr, x)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired coord. */
-    int x;				/* X-coordinate, in same coordinate
+CharMeasureProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk containing desired coord. */
+    int x)				/* X-coordinate, in same coordinate
 					 * system as chunkPtr->x. */
 {
     CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
@@ -4805,23 +4811,23 @@ CharMeasureProc(chunkPtr, x)
  */
 
 static void
-CharBboxProc(chunkPtr, byteIndex, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int byteIndex;				/* Byte offset of desired character
+CharBboxProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk containing desired char. */
+    int byteIndex,				/* Byte offset of desired character
 					 * within the chunk. */
-    int y;				/* Topmost pixel in area allocated
+    int y,				/* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Height of line, in pixels. */
-    int baseline;			/* Location of line's baseline, in
+    int lineHeight,			/* Height of line, in pixels. */
+    int baseline,			/* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+    int *xPtr,
+    int *yPtr,			/* Gets filled in with coords of
 					 * character's upper-left pixel. 
 					 * X-coord is in same coordinate
 					 * system as chunkPtr->x. */
-    int *widthPtr;			/* Gets filled in with width of
+    int *widthPtr,			/* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+    int *heightPtr)			/* Gets filled in with height of
 					 * character, in pixels. */
 {
     CharInfo *ciPtr = (CharInfo *) chunkPtr->clientData;
@@ -4881,15 +4887,15 @@ CharBboxProc(chunkPtr, byteIndex, y, lineHeight, baseline, xPtr, yPtr,
  */
 
 static void
-AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
-    TkText *textPtr;			/* Information about the text widget as
+AdjustForTab(
+    TkText *textPtr,			/* Information about the text widget as
 					 * a whole. */
-    TkTextTabArray *tabArrayPtr;	/* Information about the tab stops
+    TkTextTabArray *tabArrayPtr,	/* Information about the tab stops
 					 * that apply to this line.  May be
 					 * NULL to indicate default tabbing
 					 * (every 8 chars). */
-    int index;				/* Index of current tab stop. */
-    TkTextDispChunk *chunkPtr;		/* Chunk whose last character is
+    int index,				/* Index of current tab stop. */
+    TkTextDispChunk *chunkPtr)		/* Chunk whose last character is
 					 * the tab;  the following chunks
 					 * contain information to be shifted
 					 * right. */
@@ -5063,17 +5069,17 @@ AdjustForTab(textPtr, tabArrayPtr, index, chunkPtr)
  */
 
 static int
-SizeOfTab(textPtr, tabArrayPtr, index, x, maxX)
-    TkText *textPtr;			/* Information about the text widget as
+SizeOfTab(
+    TkText *textPtr,			/* Information about the text widget as
 					 * a whole. */
-    TkTextTabArray *tabArrayPtr;	/* Information about the tab stops
+    TkTextTabArray *tabArrayPtr,	/* Information about the tab stops
 					 * that apply to this line.  NULL
 					 * means use default tabbing (every
 					 * 8 chars.) */
-    int index;				/* Index of current tab stop. */
-    int x;				/* Current x-location in line. Only
+    int index,				/* Index of current tab stop. */
+    int x,				/* Current x-location in line. Only
 					 * used if tabArrayPtr == NULL. */
-    int maxX;				/* X-location of pixel just past the
+    int maxX)				/* X-location of pixel just past the
 					 * right edge of the line. */
 {
     int tabX, prev, result, spaceWidth;
@@ -5162,13 +5168,13 @@ SizeOfTab(textPtr, tabArrayPtr, index, x, maxX)
  */
 
 static int
-NextTabStop(tkfont, x, tabOrigin)
-    Tk_Font tkfont;		/* Font in which chunk that contains tab
+NextTabStop(
+    Tk_Font tkfont,		/* Font in which chunk that contains tab
 				 * stop will be drawn. */
-    int x;			/* X-position in pixels where last
+    int x,			/* X-position in pixels where last
 				 * character was drawn.  The next tab stop
 				 * occurs somewhere after this location. */
-    int tabOrigin;		/* The origin for tab stops.  May be
+    int tabOrigin)		/* The origin for tab stops.  May be
 				 * non-zero if text has been scrolled. */
 {
     int tabWidth, rem;
@@ -5218,19 +5224,19 @@ NextTabStop(tkfont, x, tabOrigin)
  */
 
 static int
-MeasureChars(tkfont, source, maxBytes, startX, maxX, tabOrigin, nextXPtr)
-    Tk_Font tkfont;		/* Font in which to draw characters. */
-    CONST char *source;		/* Characters to be displayed.  Need not
+MeasureChars(
+    Tk_Font tkfont,		/* Font in which to draw characters. */
+    CONST char *source,		/* Characters to be displayed.  Need not
 				 * be NULL-terminated. */
-    int maxBytes;		/* Maximum # of bytes to consider from
+    int maxBytes,		/* Maximum # of bytes to consider from
 				 * source. */
-    int startX;			/* X-position at which first character will
+    int startX,			/* X-position at which first character will
 				 * be drawn. */
-    int maxX;			/* Don't consider any character that would
+    int maxX,			/* Don't consider any character that would
 				 * cross this x-position. */
-    int tabOrigin;		/* X-location that serves as "origin" for
+    int tabOrigin,		/* X-location that serves as "origin" for
 				 * tab stops. */
-    int *nextXPtr;		/* Return x-position of terminating
+    int *nextXPtr)		/* Return x-position of terminating
 				 * character here. */
 {
     int curX, width, ch;

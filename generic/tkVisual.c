@@ -85,16 +85,16 @@ struct TkColormap {
  */
 
 Visual *
-Tk_GetVisual(interp, tkwin, string, depthPtr, colormapPtr)
-    Tcl_Interp *interp;			/* Interpreter to use for error
+Tk_GetVisual(
+    Tcl_Interp *interp,			/* Interpreter to use for error
 					 * reporting. */
-    Tk_Window tkwin;			/* Window in which visual will be
+    Tk_Window tkwin,			/* Window in which visual will be
 					 * used. */
-    CONST char *string;			/* String describing visual.  See
+    CONST char *string,			/* String describing visual.  See
 					 * manual entry for details. */
-    int *depthPtr;			/* The depth of the returned visual
+    int *depthPtr,			/* The depth of the returned visual
 					 * is stored here. */
-    Colormap *colormapPtr;		/* If non-NULL, then a suitable
+    Colormap *colormapPtr)		/* If non-NULL, then a suitable
 					 * colormap for visual is placed here.
 					 * This colormap must eventually be
 					 * freed by calling Tk_FreeColormap. */
@@ -362,12 +362,12 @@ Tk_GetVisual(interp, tkwin, string, depthPtr, colormapPtr)
  */
 
 Colormap
-Tk_GetColormap(interp, tkwin, string)
-    Tcl_Interp *interp;			/* Interpreter to use for error
+Tk_GetColormap(
+    Tcl_Interp *interp,			/* Interpreter to use for error
 					 * reporting. */
-    Tk_Window tkwin;			/* Window where colormap will be
+    Tk_Window tkwin,			/* Window where colormap will be
 					 * used. */
-    CONST char *string;			/* String that identifies colormap:
+    CONST char *string)			/* String that identifies colormap:
 					 * either "new" or the name of
 					 * another window. */
 {
@@ -448,10 +448,10 @@ Tk_GetColormap(interp, tkwin, string)
  */
 
 void
-Tk_FreeColormap(display, colormap)
-    Display *display;			/* Display for which colormap was
+Tk_FreeColormap(
+    Display *display,			/* Display for which colormap was
 					 * allocated. */
-    Colormap colormap;			/* Colormap that is no longer needed.
+    Colormap colormap)			/* Colormap that is no longer needed.
 					 * Must have been returned by previous
 					 * call to Tk_GetColormap, or
 					 * preserved by a previous call to
@@ -510,10 +510,10 @@ Tk_FreeColormap(display, colormap)
  */
 
 void
-Tk_PreserveColormap(display, colormap)
-    Display *display;			/* Display for which colormap was
+Tk_PreserveColormap(
+    Display *display,			/* Display for which colormap was
 					 * allocated. */
-    Colormap colormap;			/* Colormap that should be
+    Colormap colormap)			/* Colormap that should be
 					 * preserved. */
 {
     TkDisplay *dispPtr;

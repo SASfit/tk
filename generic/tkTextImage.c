@@ -126,11 +126,11 @@ static Tk_ConfigSpec configSpecs[] = {
  */
 
 int
-TkTextImageCmd(textPtr, interp, argc, argv)
-    register TkText *textPtr;	/* Information about text widget. */
-    Tcl_Interp *interp;		/* Current interpreter. */
-    int argc;			/* Number of arguments. */
-    CONST char **argv;		/* Argument strings.  Someone else has already
+TkTextImageCmd(
+    register TkText *textPtr,	/* Information about text widget. */
+    Tcl_Interp *interp,		/* Current interpreter. */
+    int argc,			/* Number of arguments. */
+    CONST char **argv)		/* Argument strings.  Someone else has already
 				 * parsed this command enough to know that
 				 * argv[1] is "image". */
 {
@@ -296,12 +296,12 @@ TkTextImageCmd(textPtr, interp, argc, argv)
  */
 
 static int
-EmbImageConfigure(textPtr, eiPtr, argc, argv)
-    TkText *textPtr;		/* Information about text widget that
+EmbImageConfigure(
+    TkText *textPtr,		/* Information about text widget that
 				 * contains embedded image. */
-    TkTextSegment *eiPtr;	/* Embedded image to be configured. */
-    int argc;			/* Number of strings in argv. */
-    CONST char **argv;		/* Array of strings describing configuration
+    TkTextSegment *eiPtr,	/* Embedded image to be configured. */
+    int argc,			/* Number of strings in argv. */
+    CONST char **argv)		/* Array of strings describing configuration
 				 * options. */
 {
     Tk_Image image;
@@ -417,14 +417,14 @@ EmbImageConfigure(textPtr, eiPtr, argc, argv)
 
 	/* ARGSUSED */
 static int
-AlignParseProc(clientData, interp, tkwin, value, widgRec, offset)
-    ClientData clientData;		/* Not used.*/
-    Tcl_Interp *interp;			/* Used for reporting errors. */
-    Tk_Window tkwin;			/* Window for text widget. */
-    CONST char *value;			/* Value of option. */
-    char *widgRec;			/* Pointer to TkTextEmbWindow
+AlignParseProc(
+    ClientData clientData,		/* Not used.*/
+    Tcl_Interp *interp,			/* Used for reporting errors. */
+    Tk_Window tkwin,			/* Window for text widget. */
+    CONST char *value,			/* Value of option. */
+    char *widgRec,			/* Pointer to TkTextEmbWindow
 					 * structure. */
-    int offset;				/* Offset into item (ignored). */
+    int offset)				/* Offset into item (ignored). */
 {
     register TkTextEmbImage *embPtr = (TkTextEmbImage *) widgRec;
 
@@ -466,13 +466,13 @@ AlignParseProc(clientData, interp, tkwin, value, widgRec, offset)
 
 	/* ARGSUSED */
 static CONST84_RETURN char *
-AlignPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
-    ClientData clientData;		/* Ignored. */
-    Tk_Window tkwin;			/* Window for text widget. */
-    char *widgRec;			/* Pointer to TkTextEmbImage
+AlignPrintProc(
+    ClientData clientData,		/* Ignored. */
+    Tk_Window tkwin,			/* Window for text widget. */
+    char *widgRec,			/* Pointer to TkTextEmbImage
 					 * structure. */
-    int offset;				/* Ignored. */
-    Tcl_FreeProc **freeProcPtr;		/* Pointer to variable to fill in with
+    int offset,				/* Ignored. */
+    Tcl_FreeProc **freeProcPtr)		/* Pointer to variable to fill in with
 					 * information about how to reclaim
 					 * storage for return string. */
 {
@@ -510,10 +510,10 @@ AlignPrintProc(clientData, tkwin, widgRec, offset, freeProcPtr)
 
 	/* ARGSUSED */
 static int
-EmbImageDeleteProc(eiPtr, linePtr, treeGone)
-    TkTextSegment *eiPtr;		/* Segment being deleted. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
+EmbImageDeleteProc(
+    TkTextSegment *eiPtr,		/* Segment being deleted. */
+    TkTextLine *linePtr,		/* Line containing segment. */
+    int treeGone)			/* Non-zero means the entire tree is
 					 * being deleted, so everything must
 					 * get cleaned up. */
 {
@@ -561,9 +561,9 @@ EmbImageDeleteProc(eiPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-EmbImageCleanupProc(eiPtr, linePtr)
-    TkTextSegment *eiPtr;		/* Mark segment that's being moved. */
-    TkTextLine *linePtr;		/* Line that now contains segment. */
+EmbImageCleanupProc(
+    TkTextSegment *eiPtr,		/* Mark segment that's being moved. */
+    TkTextLine *linePtr)		/* Line that now contains segment. */
 {
     eiPtr->body.ei.linePtr = linePtr;
     return eiPtr;
@@ -589,22 +589,21 @@ EmbImageCleanupProc(eiPtr, linePtr)
 
 	/*ARGSUSED*/
 static int
-EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Identifies first character in chunk. */
-    TkTextSegment *eiPtr;	/* Segment corresponding to indexPtr. */
-    int offset;			/* Offset within segPtr corresponding to
+EmbImageLayoutProc(
+    TkText *textPtr,		/* Text widget being layed out. */
+    TkTextIndex *indexPtr,	/* Identifies first character in chunk. */
+    TkTextSegment *eiPtr,	/* Segment corresponding to indexPtr. */
+    int offset,			/* Offset within segPtr corresponding to
 				 * indexPtr (always 0). */
-    int maxX;			/* Chunk must not occupy pixels at this
+    int maxX,			/* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxChars;		/* Chunk must not include more than this
+    int maxChars,		/* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+    int noCharsYet,		/* Non-zero means no characters have been
 				 * assigned to this line yet. */
-    TkWrapMode wrapMode;	/* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
+    TkWrapMode wrapMode,	/* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE, or TEXT_WRAPMODE_WORD. */
-    register TkTextDispChunk *chunkPtr;
+    register TkTextDispChunk *chunkPtr)
 				/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
@@ -677,9 +676,9 @@ EmbImageLayoutProc(textPtr, indexPtr, eiPtr, offset, maxX, maxChars,
  */
 
 static void
-EmbImageCheckProc(eiPtr, linePtr)
-    TkTextSegment *eiPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+EmbImageCheckProc(
+    TkTextSegment *eiPtr,		/* Segment to check. */
+    TkTextLine *linePtr)		/* Line containing segment. */
 {
     if (eiPtr->nextPtr == NULL) {
 	panic("EmbImageCheckProc: embedded image is last segment in line");
@@ -709,21 +708,21 @@ EmbImageCheckProc(eiPtr, linePtr)
  */
 
 static void
-EmbImageDisplayProc(chunkPtr, x, y, lineHeight, baseline, display, dst, screenY)
-    TkTextDispChunk *chunkPtr;		/* Chunk that is to be drawn. */
-    int x;				/* X-position in dst at which to
+EmbImageDisplayProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk that is to be drawn. */
+    int x,				/* X-position in dst at which to
 					 * draw this chunk (differs from
 					 * the x-position in the chunk because
 					 * of scrolling). */
-    int y;				/* Top of rectangular bounding box
+    int y,				/* Top of rectangular bounding box
 					 * for line: tells where to draw this
 					 * chunk in dst (x-position is in
 					 * the chunk itself). */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Offset of baseline from y. */
-    Display *display;			/* Display to use for drawing. */
-    Drawable dst;			/* Pixmap or window in which to draw */
-    int screenY;			/* Y-coordinate in text window that
+    int lineHeight,			/* Total height of line. */
+    int baseline,			/* Offset of baseline from y. */
+    Display *display,			/* Display to use for drawing. */
+    Drawable dst,			/* Pixmap or window in which to draw */
+    int screenY)			/* Y-coordinate in text window that
 					 * corresponds to y. */
 {
     TkTextSegment *eiPtr = (TkTextSegment *) chunkPtr->clientData;
@@ -775,21 +774,21 @@ EmbImageDisplayProc(chunkPtr, x, y, lineHeight, baseline, display, dst, screenY)
  */
 
 static void
-EmbImageBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int index;				/* Index of desired character within
+EmbImageBboxProc(
+    TkTextDispChunk *chunkPtr,		/* Chunk containing desired char. */
+    int index,				/* Index of desired character within
 					 * the chunk. */
-    int y;				/* Topmost pixel in area allocated
+    int y,				/* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Location of line's baseline, in
+    int lineHeight,			/* Total height of line. */
+    int baseline,			/* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+    int *xPtr,
+    int *yPtr,			/* Gets filled in with coords of
 					 * character's upper-left pixel. */
-    int *widthPtr;			/* Gets filled in with width of
+    int *widthPtr,			/* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+    int *heightPtr)			/* Gets filled in with height of
 					 * character, in pixels. */
 {
     TkTextSegment *eiPtr = (TkTextSegment *) chunkPtr->clientData;
@@ -840,10 +839,10 @@ EmbImageBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
  */
 
 int
-TkTextImageIndex(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget containing image. */
-    CONST char *name;			/* Name of image. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here. */
+TkTextImageIndex(
+    TkText *textPtr,		/* Text widget containing image. */
+    CONST char *name,			/* Name of image. */
+    TkTextIndex *indexPtr)	/* Index information gets stored here. */
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *eiPtr;
@@ -877,13 +876,16 @@ TkTextImageIndex(textPtr, name, indexPtr)
  */
 
 static void
-EmbImageProc(clientData, x, y, width, height, imgWidth, imgHeight)
-    ClientData clientData;              /* Pointer to widget record. */
-    int x, y;                           /* Upper left pixel (within image)
+EmbImageProc(
+    ClientData clientData,              /* Pointer to widget record. */
+    int x,
+    int y,                           /* Upper left pixel (within image)
                                          * that must be redisplayed. */
-    int width, height;                  /* Dimensions of area to redisplay
+    int width,
+    int height,                  /* Dimensions of area to redisplay
                                          * (may be <= 0). */
-    int imgWidth, imgHeight;            /* New dimensions of image. */
+    int imgWidth,
+    int imgHeight)            /* New dimensions of image. */
 
 {
     TkTextSegment *eiPtr = (TkTextSegment *) clientData;
