@@ -116,7 +116,7 @@ Tk_ClassProcs tkpButtonProcs = {
  */
 
 static void
-InitBoxes()
+InitBoxes(void)
 {
     /*
      * For DLLs like Tk, the HINSTANCE is the same as the HMODULE.
@@ -177,8 +177,8 @@ InitBoxes()
  */
 
 void
-TkpButtonSetDefaults(specPtr)
-    Tk_OptionSpec *specPtr;	/* Points to an array of option specs,
+TkpButtonSetDefaults(
+    Tk_OptionSpec *specPtr)	/* Points to an array of option specs,
 				 * terminated by one with type
 				 * TK_OPTION_END. */
 {
@@ -205,8 +205,8 @@ TkpButtonSetDefaults(specPtr)
  */
 
 TkButton *
-TkpCreateButton(tkwin)
-    Tk_Window tkwin;
+TkpCreateButton(
+    Tk_Window tkwin)
 {
     WinButton *butPtr;
 
@@ -233,10 +233,10 @@ TkpCreateButton(tkwin)
  */
 
 static Window
-CreateProc(tkwin, parentWin, instanceData)
-    Tk_Window tkwin;		/* Token for window. */
-    Window parentWin;		/* Parent of new window. */
-    ClientData instanceData;	/* Button instance data. */
+CreateProc(
+    Tk_Window tkwin,		/* Token for window. */
+    Window parentWin,		/* Parent of new window. */
+    ClientData instanceData)	/* Button instance data. */
 {
     Window window;
     HWND parent;
@@ -285,8 +285,8 @@ CreateProc(tkwin, parentWin, instanceData)
  */
 
 void
-TkpDestroyButton(butPtr)
-    TkButton *butPtr;
+TkpDestroyButton(
+    TkButton *butPtr)
 {
     WinButton *winButPtr = (WinButton *)butPtr;
     HWND hwnd = winButPtr->hwnd;
@@ -318,8 +318,8 @@ TkpDestroyButton(butPtr)
  */
 
 void
-TkpDisplayButton(clientData)
-    ClientData clientData;	/* Information about widget. */
+TkpDisplayButton(
+    ClientData clientData)	/* Information about widget. */
 {
     TkWinDCState state;
     HDC dc;
@@ -767,8 +767,8 @@ TkpDisplayButton(clientData)
  */
 
 void
-TkpComputeButtonGeometry(butPtr)
-    register TkButton *butPtr;	/* Button whose geometry may have changed. */
+TkpComputeButtonGeometry(
+    register TkButton *butPtr)	/* Button whose geometry may have changed. */
 {
     int txtWidth, txtHeight;		/* Width and height of text */
     int imgWidth, imgHeight;		/* Width and height of image */
@@ -1132,11 +1132,11 @@ TkpComputeButtonGeometry(butPtr)
  */
 
 static LRESULT CALLBACK
-ButtonProc(hwnd, message, wParam, lParam)
-    HWND hwnd;
-    UINT message;
-    WPARAM wParam;
-    LPARAM lParam;
+ButtonProc(
+    HWND hwnd,
+    UINT message,
+    WPARAM wParam,
+    LPARAM lParam)
 {
     LRESULT result;
     WinButton *butPtr;
