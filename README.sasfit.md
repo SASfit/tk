@@ -44,6 +44,8 @@ See `git log` for details. In summary:
 | `unix/tkUnixFont.c` | an X error when opening a font no longer exits the application (XQuartz; backport from 8.6, see below) |
 | `generic/*.c`, `unix/*.c`, `win/*.c`, `xlib/*.c` | K&R function definitions converted to ANSI C prototypes (see below) |
 | `unix/tkUnixEvent.c`, `unix/tkUnixSelect.c` | function pointer types with parameters (`()` means `(void)` in C23) |
+| `generic/*.c`, `unix/*.c`, `win/*.c`, `generic/tkInt.h` | compiler warnings removed, a few small bugs fixed (see below) |
+| `unix/configure`, `unix/tcl.m4` | macOS: no `-prebind` (obsolete) |
 | `tests/sasfit-*.test` | additional regression tests |
 | `build.sh`, `fetch_tcl.sh`, `test.sh`, `clean.sh`, `tools/knr2ansi.py`, `.github/` | build, test and packaging scripts, CI |
 
@@ -160,6 +162,33 @@ unchanged.
 
 The full test suite passes on all platforms. CI keeps K&R definitions out
 (see CI).
+
+### Compiler warnings (removed)
+
+Tk builds without compiler warnings with GCC and Clang on all platforms
+(`git log` has the details of each change):
+
+- **Pointer/integer casts** (about 45 on Linux/macOS, 80 on Windows, where
+  `long` has 32 bits): `INT2PTR`/`PTR2INT`/`UINT2PTR`/`PTR2UINT` from Tk 8.6
+  (`generic/tkInt.h`). Machine code identical, except where a value was
+  wrongly truncated: menu item ids on Windows are `UINT_PTR` (they hold the
+  handle of a submenu for cascade entries), as in Tk 8.6.
+- **Array parameters** declared like their definitions; **variables** that
+  were set but never read removed, or kept only where they are read
+  (`assert()`, `PURIFY`).
+- **Small bugs** found this way:
+  - `Tk_CharBbox()` clipped the width with an uninitialized x when called
+    without `xPtr` (not done by Tk itself); x starts at 0, as in Tk 8.6;
+  - scale: a `-digits` value with more than 5 digits overflowed the format
+    buffer; `-digits` beyond 17 (the precision of a double) is ignored, as
+    in Tk 8.6, and the format buffers of scale and spinbox hold any number;
+  - line items: the PostScript buffer for a single point was too small
+    for four numbers in `%.15g` with large exponents;
+  - clipboard: the name of the owning application (target
+    `TK_APPLICATION`) ignored the requested offset and was not
+    NUL-terminated;
+  - Windows: `(0x111 << 29)` (integer overflow) in a faked Alt key message
+    is `(1 << 29)`, the value the compilers produced.
 
 ## Building
 
@@ -303,6 +332,5 @@ tests are listed in the log.
   crash around `stack.test` in SASfit/tcl on the same runners.
 - `focus-5.1` and `send-8.16` (X11) are skipped without a
   known cause, see `.github/workflows/main.yml`.
-- Further warnings (Clang 18): pointer/integer casts of different size (~45),
-  `-Warray-parameter` (10; with GCC since the K&R conversion as well, it
-  checks only definitions with prototypes), `-Wsometimes-uninitialized` (5).
+- `configure` warns "Different --prefix selected for Tk and Tcl": Tk and
+  Tcl are separate packages here, which is intended.
