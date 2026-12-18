@@ -143,14 +143,15 @@ ClipboardAppHandler(
 
     p = dispPtr->clipboardAppPtr->winPtr->nameUid;
     length = strlen(p);
-    length -= offset;
-    if (length <= 0) {
+    if (length <= (size_t) offset) {
 	return 0;
     }
+    length -= offset;
     if (length > (size_t) maxBytes) {
 	length = maxBytes;
     }
-    strncpy(buffer, p, length);
+    memcpy(buffer, p + offset, length);
+    buffer[length] = '\0';
     return length;
 }
 
