@@ -307,7 +307,7 @@ GetBitmap(
     TkPredefBitmap *predefPtr;
     int new;
     Pixmap bitmap;
-    int width, height;
+    int width = 0, height = 0;
     int dummy2;
     TkDisplay *dispPtr = ((TkWindow *) tkwin)->dispPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *) 
