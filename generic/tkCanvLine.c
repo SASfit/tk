@@ -2258,7 +2258,7 @@ LineToPostscript(
 					 * final Postscript is being created. */
 {
     LineItem *linePtr = (LineItem *) itemPtr;
-    char buffer[64 + TCL_INTEGER_SPACE];
+    char buffer[64 + 4*TCL_DOUBLE_SPACE];
     char *style;
 
     double width;

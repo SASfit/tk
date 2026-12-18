@@ -27,7 +27,7 @@ XStringListToTextProperty(
     int count,
     XTextProperty* text_prop_return)
 {
-    return (Status) NULL;
+    return 0;
 }
 
 /*
@@ -149,7 +149,7 @@ XGetWMColormapWindows(
     Window** windows_return,
     int* count_return)
 {
-    return (Status) NULL;
+    return 0;
 }
 
 int

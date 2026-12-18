@@ -327,21 +327,21 @@ GetMenuIndicatorGeometry(
 		*heightPtr = mePtr->height;
 		if (mePtr->type == CHECK_BUTTON_ENTRY) {
 		    mePtr->platformEntryData = 
-			    (TkMenuPlatformEntryData) ((65 * mePtr->height)
+			    (TkMenuPlatformEntryData) INT2PTR((65 * mePtr->height)
 			    / 100);
 		} else {
 		    mePtr->platformEntryData = 
-			    (TkMenuPlatformEntryData) ((75 * mePtr->height)
+			    (TkMenuPlatformEntryData) INT2PTR((75 * mePtr->height)
 			    / 100);
 		}	            
 	    } else {
 		*widthPtr = *heightPtr = mePtr->height;
 		if (mePtr->type == CHECK_BUTTON_ENTRY) {
 		    mePtr->platformEntryData = (TkMenuPlatformEntryData)
-			((80 * mePtr->height) / 100);
+			INT2PTR((80 * mePtr->height) / 100);
 		} else {
 		    mePtr->platformEntryData = (TkMenuPlatformEntryData)
-			mePtr->height;
+			INT2PTR(mePtr->height);
 		}
 	    }
 	} else {
@@ -567,7 +567,7 @@ DrawMenuEntryIndicator(
 	int activeBorderWidth;
 	Tk_3DBorder border;
 	
-	dim = (int) mePtr->platformEntryData;
+	dim = PTR2INT(mePtr->platformEntryData);
 	Tk_GetPixelsFromObj(NULL, menuPtr->tkwin,
 		menuPtr->activeBorderWidthPtr, &activeBorderWidth);
 	left = x + activeBorderWidth + (mePtr->indicatorSpace - dim)/2;
@@ -600,9 +600,9 @@ DrawMenuEntryIndicator(
 
 	border = Tk_Get3DBorderFromObj(menuPtr->tkwin, 
 		menuPtr->borderPtr);
-	radius = ((int) mePtr->platformEntryData)/2;
+	radius = PTR2INT(mePtr->platformEntryData)/2;
 	points[0].x = x + (mePtr->indicatorSpace
-		- (int) mePtr->platformEntryData)/2;
+		- PTR2INT(mePtr->platformEntryData))/2;
 	points[0].y = y + (height)/2;
 	points[1].x = points[0].x + radius;
 	points[1].y = points[0].y + radius;

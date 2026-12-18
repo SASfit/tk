@@ -235,7 +235,7 @@ static int		GetFontAttributes _ANSI_ARGS_((Display *display,
 			    XFontStruct *fontStructPtr, FontAttributes *faPtr));
 static XFontStruct *	GetScreenFont _ANSI_ARGS_((Display *display,
 			    FontAttributes *wantPtr, char **nameList,
-			    int bestIdx[], unsigned int bestScore[]));
+			    int bestIdx[2], unsigned int bestScore[2]));
 static XFontStruct *	GetSystemFont _ANSI_ARGS_((Display *display));
 static int		IdentifySymbolEncodings _ANSI_ARGS_((
 			    FontAttributes *faPtr));
