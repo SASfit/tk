@@ -1,6 +1,9 @@
 #!/bin/sh
 #
 # Configures, builds, installs and packages Tk (static library and wish).
+# Debug packages also contain the sources the debug information refers to
+# (src/) and, on macOS, the debug information of wish (bin/wish8.4.dSYM),
+# see the end of this script.
 #
 # Usage: sh build.sh [release|debug] [cfgonly]
 #
@@ -31,7 +34,7 @@ set -x
 cc_cmd="${CC:-clang}"
 
 uname -a
-for bin in make gcc clang ld ar ranlib windres; do which $bin || true; done
+for bin in make gcc clang ld ar ranlib windres dsymutil dwarfdump; do which $bin || true; done
 "$cc_cmd" --version
 
 pkgname="tk"
@@ -70,6 +73,16 @@ tcldir="$(cd "$tcldir" && pwd -P)"
 DBG_ARGS=
 if [ "$mode" = "debug" ]; then
     DBG_ARGS=--enable-symbols
+    # macOS: dsymutil collects the debug information of wish into a .dSYM
+    # (see below); stop now instead of producing an incomplete package
+    if [ "$plat" = macos ]; then
+        for bin in dsymutil dwarfdump; do
+            if ! command -v $bin > /dev/null; then
+                echo "ERROR: $bin not found (Xcode command line tools), needed for debug builds"
+                exit 1
+            fi
+        done
+    fi
 fi
 
 # X11 location (macOS: XQuartz installs to /opt/X11)
@@ -113,6 +126,60 @@ fi
 make -j 4 "$@"
 
 make install "$@"
+
+if [ "$mode" = "debug" ]; then
+    # Sources for debugging: the debug information refers to the files of
+    # this source tree by absolute paths ($scriptdir/generic/..., also
+    # $scriptdir/unix/../generic/...), so src/ keeps the layout of the tree;
+    # a debugger maps $scriptdir to src/ (see src/README-debug.txt).
+    # bitmaps/: included by generic/tkBitmap.c.
+    srcout="$outdir/src"
+    rm -rf "$srcout"
+    mkdir -p "$srcout"
+    if [ "$plat" = windows ]; then
+        srcdirs="generic win xlib bitmaps"
+        builddir="$(cygpath -m "$scriptdir")"
+    else
+        srcdirs="generic unix bitmaps"
+        builddir="$scriptdir"
+    fi
+    (cd "$scriptdir" && find $srcdirs -type f \( -name '*.c' -o -name '*.h' -o -name '*.bmp' \) \
+        | sort | tar cf - -T -) | (cd "$srcout" && tar xf -)
+    cat > "$srcout/README-debug.txt" <<EOF
+Sources of this debug build of Tk, for debugging.
+
+The debug information refers to the sources by the paths they had when
+this package was built, below the directory
+  $builddir
+Map this directory to the directory of this file (here: <src>), e.g.:
+  lldb: settings set target.source-map $builddir <src>
+  gdb:  set substitute-path $builddir <src>
+
+Tcl's headers (inline code, macros) are referred to below
+  $builddir/tcl-dep/tcl/src
+which corresponds to tcl/src/ in the Tcl package Tk was built with.
+EOF
+    if [ "$plat" = macos ]; then
+        # The linker leaves the debug information of wish in the object
+        # files of the build tree (the executable only refers to them);
+        # dsymutil copies it into wish8.4.dSYM next to wish, where lldb
+        # finds it (same UUID). It includes Tcl's debug information from
+        # the debug package of Tcl.
+        for exe in "$outdir"/bin/wish*; do
+            case "$exe" in *.dSYM) continue;; esac
+            [ -f "$exe" ] && [ ! -L "$exe" ] || continue
+            rm -rf "$exe.dSYM"
+            dsymutil "$exe" -o "$exe.dSYM"
+            uuid_exe="$(dwarfdump --uuid "$exe" | awk '{print $2}')"
+            uuid_dsym="$(dwarfdump --uuid "$exe.dSYM" | awk '{print $2}')"
+            if [ -z "$uuid_exe" ] || [ "$uuid_exe" != "$uuid_dsym" ]; then
+                echo "ERROR: UUID of $exe ($uuid_exe) and its dSYM ($uuid_dsym) differ"
+                exit 1
+            fi
+        done
+    fi
+fi
+
 chmod 755 "$outdir/lib/tkConfig.sh"
 [ -z "$TAG_NAME" ] || ver="-$TAG_NAME"
 tar Jcf "${pkgname}${ver}_${plat}_${arch}_${mode}.tar.xz" "$pkgname"
