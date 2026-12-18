@@ -79,8 +79,9 @@ typedef struct TkScale {
 				 * in values.  0 means we get to choose the
 				 * number based on resolution and/or the
 				 * range of the scale. */
-    char format[10];		/* Sprintf conversion specifier computed from
-				 * digits and other information. */
+    char format[16];		/* Sprintf conversion specifier computed from
+				 * digits and other information ("%.<int>f",
+				 * room for any int). */
     double bigIncrement;	/* Amount to use for large increments to
 				 * scale value.	 (0 means we pick a value). */
     char *command;		/* Command prefix to use when invoking Tcl
