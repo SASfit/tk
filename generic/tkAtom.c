@@ -95,12 +95,12 @@ Tk_InternAtom(
 	Atom atom;
 
 	atom = XInternAtom(dispPtr->display, name, False);
-	Tcl_SetHashValue(hPtr, atom);
-	hPtr2 = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) atom,
+	Tcl_SetHashValue(hPtr, (uintptr_t) atom);
+	hPtr2 = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) (uintptr_t) atom,
 		&new);
 	Tcl_SetHashValue(hPtr2, Tcl_GetHashKey(&dispPtr->nameTable, hPtr));
     }
-    return (Atom) Tcl_GetHashValue(hPtr);
+    return (Atom) (uintptr_t) Tcl_GetHashValue(hPtr);
 }
 
 /*
@@ -140,7 +140,7 @@ Tk_GetAtomName(
 	AtomInit(dispPtr);
     }
 
-    hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *) atom);
+    hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *) (uintptr_t) atom);
     if (hPtr == NULL) {
 	char *name;
 	Tk_ErrorHandler handler;
@@ -157,12 +157,12 @@ Tk_GetAtomName(
 	Tk_DeleteErrorHandler(handler);
 	hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, (char *) name,
 		&new);
-	Tcl_SetHashValue(hPtr, atom);
+	Tcl_SetHashValue(hPtr, (uintptr_t) atom);
 	if (mustFree) {
 	    XFree(name);
 	}
 	name = Tcl_GetHashKey(&dispPtr->nameTable, hPtr);
-	hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) atom,
+	hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) (uintptr_t) atom,
 		&new);
 	Tcl_SetHashValue(hPtr, name);
     }
@@ -197,7 +197,7 @@ AtomInit(
     Tcl_InitHashTable(&dispPtr->atomTable, TCL_ONE_WORD_KEYS);
 
     for (atom = 1; atom <= XA_LAST_PREDEFINED; atom++) {
-	hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *) atom);
+	hPtr = Tcl_FindHashEntry(&dispPtr->atomTable, (char *) (uintptr_t) atom);
 	if (hPtr == NULL) {
 	    CONST char *name;
 	    int new;
@@ -205,9 +205,9 @@ AtomInit(
 	    name = atomNameArray[atom - 1];
 	    hPtr = Tcl_CreateHashEntry(&dispPtr->nameTable, (char *) name,
 		&new);
-	    Tcl_SetHashValue(hPtr, atom);
+	    Tcl_SetHashValue(hPtr, (uintptr_t) atom);
 	    name = Tcl_GetHashKey(&dispPtr->nameTable, hPtr);
-	    hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) atom,
+	    hPtr = Tcl_CreateHashEntry(&dispPtr->atomTable, (char *) (uintptr_t) atom,
 		&new);
 	    Tcl_SetHashValue(hPtr, name);
 	}
