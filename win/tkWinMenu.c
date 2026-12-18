@@ -219,7 +219,7 @@ GetNewID(
 	}
 
 	commandEntryPtr = Tcl_CreateHashEntry(&tsdPtr->commandTable,
-		(char *) curID, &new);
+		(char *) UINT2PTR(curID), &new);
 	if (new) {
 	    Tcl_SetHashValue(commandEntryPtr, (char *) mePtr);
 	    *menuIDPtr = curID;
@@ -258,7 +258,7 @@ FreeID(
 
     if (tsdPtr->menuHWND != NULL) {
 	Tcl_HashEntry *entryPtr = Tcl_FindHashEntry(&tsdPtr->commandTable,
-		(char *) commandID);
+		(char *) UINT2PTR(commandID));
 	if (entryPtr != NULL) {
 	    Tcl_DeleteHashEntry(entryPtr);
 	}
@@ -426,7 +426,7 @@ TkpDestroyMenuEntry(
 	    Tcl_DoWhenIdle(ReconfigureWindowsMenu, (ClientData) menuPtr);
 	}
     }
-    FreeID((WORD) mePtr->platformEntryData);
+    FreeID((WORD) PTR2UINT(mePtr->platformEntryData));
     mePtr->platformEntryData = NULL;
 }
 
@@ -540,7 +540,7 @@ ReconfigureWindowsMenu(
     TCHAR *itemText = NULL;
     const TCHAR *lpNewItem;
     UINT flags;
-    UINT itemID;
+    UINT_PTR itemID;
     int i, count, systemMenu = 0, base;
     int width = 0, height = 0;
     Tcl_DString translatedText;
@@ -624,7 +624,7 @@ ReconfigureWindowsMenu(
 	    flags |= MF_MENUBREAK;
 	}
 	
-	itemID = (UINT) mePtr->platformEntryData;
+	itemID = PTR2UINT(mePtr->platformEntryData);
 	if ((mePtr->type == CASCADE_ENTRY)
 		&& (mePtr->childMenuRefPtr != NULL)
 		&& (mePtr->childMenuRefPtr->menuPtr != NULL)) {
@@ -643,7 +643,7 @@ ReconfigureWindowsMenu(
 		     * If the MF_POPUP flag is set, then the id
 		     * is interpreted as the handle of a submenu.
 		     */
-		    itemID = (UINT) childMenuHdl;
+		    itemID = (UINT_PTR) childMenuHdl;
 		}	
 	    }
 	    if ((menuPtr->menuType == MENUBAR) 
@@ -865,7 +865,7 @@ TkpMenuNewEntry(
     	Tcl_DoWhenIdle(ReconfigureWindowsMenu, (ClientData) menuPtr);
     }
     
-    mePtr->platformEntryData = (TkMenuPlatformEntryData) commandID;
+    mePtr->platformEntryData = (TkMenuPlatformEntryData) UINT2PTR(commandID);
 
     return TCL_OK;
 }
@@ -995,7 +995,7 @@ TkWinHandleMenuEvent(
 		break;
 	    }
 	    hashEntryPtr = Tcl_FindHashEntry(&tsdPtr->commandTable,
-		    (char *)LOWORD(*pwParam));
+		    (char *) UINT2PTR(LOWORD(*pwParam)));
 	    if (hashEntryPtr == NULL) {
 		break;
 	    }
@@ -1199,7 +1199,7 @@ TkWinHandleMenuEvent(
 			} else {
 			    hashEntryPtr = Tcl_FindHashEntry(
 				&tsdPtr->commandTable,
-				(char *) LOWORD(*pwParam));
+				(char *) UINT2PTR(LOWORD(*pwParam)));
 			    if (hashEntryPtr != NULL) {
 				mePtr = (TkMenuEntry *) 
 				    Tcl_GetHashValue(hashEntryPtr);
