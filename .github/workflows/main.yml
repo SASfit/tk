@@ -234,13 +234,15 @@ jobs:
         # which tests that look at the screen see instead of their windows
         # (winfo containing, raise, focus). The script closes it, see
         # .github/scripts/clear-desktop.ps1; screenshots of the desktop
-        # before and after are in the test results artifact.
+        # before and after are in the test results artifact. Console windows
+        # that the image opens later (wsl.exe --update) are minimized by
+        # desktop-watch.ps1, which the script starts in the background.
         if: ${{ startsWith(matrix.os, 'windows') }}
         timeout-minutes: 5
         shell: powershell
         run: |
           ./.github/scripts/screenshot.ps1 desktop-before
-          ./.github/scripts/clear-desktop.ps1
+          ./.github/scripts/clear-desktop.ps1 -WatchLog desktop-watch.log
           ./.github/scripts/screenshot.ps1 desktop-after
 
       - name: Full test suite (Windows)
@@ -278,6 +280,12 @@ jobs:
           DISPLAY=:98 /opt/X11/bin/xset q | sed -n '/Font Path/,+1p'
           DISPLAY=:98 sh test.sh 'sasfit-font.test'
 
+      - name: Windows that appeared during the tests (Windows)
+        if: ${{ always() && startsWith(matrix.os, 'windows') }}
+        shell: powershell
+        run: |
+          if (Test-Path desktop-watch.log) { Get-Content desktop-watch.log } else { "no desktop-watch.log" }
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v6
@@ -286,6 +294,7 @@ jobs:
           path: |
             test-results*.log
             desktop-*.png
+            desktop-watch.log
 
       - name: Upload package for publishing job
         uses: actions/upload-artifact@v6

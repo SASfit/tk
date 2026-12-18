@@ -273,9 +273,13 @@ constraints, e.g. tests for other platforms). Test environment:
   would see instead of their own windows. CI closes it before the tests
   (`.github/scripts/clear-desktop.ps1`: `WM_CLOSE` to the setup window, then
   ends the Start menu and Search, which open after it); screenshots of the
-  desktop before and after are in the test results artifact. The image also
-  starts `wsl.exe --update` in a console window from time to time; it is not
-  in front and does not affect the tests.
+  desktop before and after are in the test results artifact. Console and
+  terminal windows of the image (GitHub's `hosted-compute-agent`,
+  `wsl.exe --update`, which opens at some point during the job) can cover
+  the area that `raise.test` looks at; they are minimized, at the start and
+  then every second by `.github/scripts/desktop-watch.ps1` in the
+  background (its log `desktop-watch.log` is in the artifact). The dialog
+  "System Properties" that the image leaves open is closed.
 
 Tests that cannot pass in this environment are skipped by name
 (`TK_TEST_SKIP`); the lists and the reason for each test are at the top of
