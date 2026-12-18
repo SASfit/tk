@@ -196,7 +196,7 @@ jobs:
         timeout-minutes: 2
         shell: msys2 {0}
         run: |
-          WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
+          WISH=$(find ./$PKG_NAME/bin/ -maxdepth 1 -type f -name 'wish*' | head -n 1)
           echo "WISH=$WISH"
           # Tcl's script library from the Tcl package: its compiled-in path is
           # the one of the machine that built the package
@@ -212,7 +212,7 @@ jobs:
         timeout-minutes: 2
         shell: sh
         run: |
-          WISH=$(find ./$PKG_NAME/bin/ -type f -name 'wish*' | head -n 1)
+          WISH=$(find ./$PKG_NAME/bin/ -maxdepth 1 -type f -name 'wish*' | head -n 1)
           echo "WISH=$WISH"
           # Tcl's script library from the Tcl package (see above)
           export TCL_LIBRARY="$PWD/tcl-dep/tcl/lib/tcl8.4"
@@ -261,6 +261,22 @@ jobs:
           TK_TEST_RETRY_FAILED: 1
         shell: sh
         run: TK_TEST_SKIP="$SKIP_X11" sh test.sh
+
+      - name: Check the debug package
+        # sources for debugging (src/), macOS: wish8.4.dSYM; a debugger must
+        # find source lines through the package alone, see the script
+        if: ${{ matrix.mode == 'debug' && !startsWith(matrix.os, 'windows') }}
+        shell: sh
+        run: |
+          if [ "$(uname -s)" = Linux ]; then
+            sudo apt-get install -y --no-install-recommends gdb > /dev/null
+          fi
+          sh .github/scripts/check-debug-package.sh *_debug.tar.xz
+
+      - name: Check the debug package (Windows)
+        if: ${{ matrix.mode == 'debug' && startsWith(matrix.os, 'windows') }}
+        shell: msys2 {0}
+        run: sh .github/scripts/check-debug-package.sh *_debug.tar.xz
 
       - name: Regression test with the macOS system fonts (macOS)
         # The full test suite uses an Xvfb with only XQuartz's own X11 fonts.
