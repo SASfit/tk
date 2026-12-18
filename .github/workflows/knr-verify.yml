@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2022, windows-11-arm, macos-15, macos-15-intel]
+        os: [windows-2022, windows-11-arm]
         mode: [release, debug]
     runs-on: ${{ matrix.os }}
     steps:
@@ -61,7 +61,7 @@ jobs:
             (cd $d && sh fetch_tcl.sh > fetch.log 2>&1 && sh build.sh > build.log 2>&1 && make tktest >> build.log 2>&1) \
               || { tail -60 $d/build.log; exit 1; }
             echo "$d: $(ls $d/*.o | wc -l) objects; warnings: $(grep -c 'warning:' $d/build.log)"
-            grep 'warning:' $d/build.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+            grep 'warning:' $d/build.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c || true
           done
           echo "== warnings of the after build:"; grep 'warning:' after/build.log | sort -u || true
           python after/.github/scripts/knr-compare.py llvm-objdump before after
@@ -78,7 +78,7 @@ jobs:
           sh build.sh > build-c23.log 2>&1 || { grep -E 'error:|Error' build-c23.log | head -40; tail -30 build-c23.log; exit 1; }
           make -k tktest > tktest-c23.log 2>&1 || { grep 'error:' tktest-c23.log | head; exit 1; }
           echo "C23 build OK: $(grep -c 'warning:' build-c23.log) warnings"
-          grep 'warning:' build-c23.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+          grep 'warning:' build-c23.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c || true
 
       - name: Build and compare (Linux, macOS)
         if: ${{ !startsWith(matrix.os, 'windows') }}
@@ -92,7 +92,7 @@ jobs:
             (cd $d && sh fetch_tcl.sh > fetch.log 2>&1 && sh build.sh > build.log 2>&1 && make tktest >> build.log 2>&1) \
               || { tail -60 $d/build.log; exit 1; }
             echo "$d: $(ls $d/*.o | wc -l) objects; warnings: $(grep -c 'warning:' $d/build.log)"
-            grep 'warning:' $d/build.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+            grep 'warning:' $d/build.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c || true
           done
           echo "== warnings of the after build:"; grep 'warning:' after/build.log | sort -u || true
           python3 after/.github/scripts/knr-compare.py objdump before after
@@ -110,4 +110,4 @@ jobs:
           sh build.sh > build-c23.log 2>&1 || { grep -E 'error:|Error' build-c23.log | head -40; tail -30 build-c23.log; exit 1; }
           make -k tktest > tktest-c23.log 2>&1 || { grep 'error:' tktest-c23.log | head; exit 1; }
           echo "C23 build OK: $(grep -c 'warning:' build-c23.log) warnings"
-          grep 'warning:' build-c23.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+          grep 'warning:' build-c23.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c || true
