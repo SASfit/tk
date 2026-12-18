@@ -827,6 +827,9 @@ ComputeFormat(
      */
 
     numDigits = scalePtr->digits;
+    if (numDigits > TCL_MAX_PREC) {
+	numDigits = 0;
+    }
     if (numDigits <= 0) {
 	if  (scalePtr->resolution > 0) {
 	    /*
@@ -878,9 +881,9 @@ ComputeFormat(
 	fDigits++;			/* Zero to left of decimal point. */
     }
     if (fDigits <= eDigits) {
-	sprintf(scalePtr->format, "%%.%df", afterDecimal);
+	snprintf(scalePtr->format, sizeof(scalePtr->format), "%%.%df", afterDecimal);
     } else {
-	sprintf(scalePtr->format, "%%.%de", numDigits-1);
+	snprintf(scalePtr->format, sizeof(scalePtr->format), "%%.%de", numDigits-1);
     }
 }
 
