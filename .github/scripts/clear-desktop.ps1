@@ -1,4 +1,5 @@
-# Clears the desktop of the Windows runner before the Tk tests.
+# Clears the desktop of the Windows runner before the Tk tests, and starts
+# desktop-watch.ps1, which keeps it clear while the tests run.
 #
 # The windows-11-arm runner image starts with the Windows setup page
 # "Choose privacy settings for your device" (OOBE, title "Microsoft
@@ -14,49 +15,35 @@
 # foreground without being the window in the middle of the screen. It
 # repeats until neither is such a window, and fails if that does not
 # happen. On a runner without such windows it does nothing.
+#
+# Other windows of the image, handled here and by desktop-watch.ps1 (see
+# Hide-Window in desktop-common.ps1):
+#  - console windows of GitHub's hosted-compute-agent and of
+#    'wsl.exe --update' (conhost or Windows Terminal; the update starts at
+#    some point during the job and waits for a key press at the end): they
+#    are minimized, their processes keep running. Where one of them covers
+#    the area that raise.test looks at, 'winfo containing' finds no Tk
+#    window and 18 raise tests fail (about a third of the release jobs).
+#  - the dialog "System Properties" (visual effects,
+#    SystemPropertiesPerformance.exe) in the middle of the screen: WM_CLOSE
+#    (= Cancel, no setting is changed).
+# A minimized window may stay the foreground window; it covers nothing and
+# is left alone. At the end the script lists the windows that are visible.
+#
+# Usage: clear-desktop.ps1 [-WatchLog <file>]
+#   -WatchLog  start desktop-watch.ps1 in the background, logging to <file>
 
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-using System.Text;
-public static class Desk {
-    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
-    [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
-    [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint flags);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
-    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-}
-"@
+param([string]$WatchLog = '')
 
-$WM_CLOSE = 0x0010
-$GA_ROOT = 2
-$screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-
-function Get-WindowInfo([IntPtr]$h) {
-    $title = New-Object System.Text.StringBuilder 256
-    $class = New-Object System.Text.StringBuilder 256
-    [void][Desk]::GetWindowText($h, $title, 256)
-    [void][Desk]::GetClassName($h, $class, 256)
-    $procId = [uint32]0
-    [void][Desk]::GetWindowThreadProcessId($h, [ref]$procId)
-    $proc = Get-Process -Id $procId -ErrorAction SilentlyContinue
-    [pscustomobject]@{ Handle = $h; Title = "$title"; Class = "$class"; Pid = $procId; Process = $proc.ProcessName }
-}
-
-function Get-FrontWindow {
-    $p = New-Object Desk+POINT
-    $p.X = [int]($screen.Width / 2); $p.Y = [int]($screen.Height / 2)
-    Get-WindowInfo ([Desk]::GetAncestor([Desk]::WindowFromPoint($p), $GA_ROOT))
-}
+. "$PSScriptRoot\desktop-common.ps1"
 
 # $true if the window was one to remove (and an action was taken)
 function Remove-SetupWindow($w, $where) {
     Write-Host "${where}: '$($w.Title)' class $($w.Class) process $($w.Process) ($($w.Pid))"
+    if ([Desk]::IsIconic($w.Handle)) {
+        Write-Host "  (minimized)"
+        return $false
+    }
     if ($w.Title -eq 'Microsoft account' -or $w.Process -eq 'WWAHost') {
         Write-Host "  -> WM_CLOSE"
         [void][Desk]::PostMessage($w.Handle, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
@@ -72,7 +59,21 @@ function Remove-SetupWindow($w, $where) {
         Stop-Process -Id $w.Pid -Force -ErrorAction SilentlyContinue
         return $true
     }
+    $action = Hide-Window $w
+    if ($action) {
+        Write-Host "  -> $action"
+        return $true
+    }
     return $false
+}
+
+function Start-Watch {
+    if (-not $WatchLog) { return }
+    $log = [System.IO.Path]::GetFullPath($WatchLog)
+    Start-Process powershell -WindowStyle Hidden -ArgumentList @(
+        '-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', "`"$PSScriptRoot\desktop-watch.ps1`"", '-LogFile', "`"$log`"")
+    Write-Host "desktop-watch.ps1 started, log: $log"
 }
 
 for ($round = 1; $round -le 8; $round++) {
@@ -81,10 +82,22 @@ for ($round = 1; $round -le 8; $round++) {
         $acted = Remove-SetupWindow (Get-WindowInfo ([Desk]::GetForegroundWindow())) 'foreground'
     }
     if (-not $acted) {
+        Hide-Windows '' | Write-Host
+        Start-Sleep -Seconds 1
+        $w = Get-FrontWindow
+        if ((-not [Desk]::IsIconic($w.Handle)) -and ($w.Class -in $consoleClasses -or $w.Process -like 'SystemProperties*')) {
+            # cannot happen unless a window refuses to be minimized/closed
+            Write-Host "ERROR: still in front: '$($w.Title)' class $($w.Class) process $($w.Process)"
+            Show-Windows
+            exit 1
+        }
+        Show-Windows
         "desktop clear"
+        Start-Watch
         exit 0
     }
     Start-Sleep -Seconds 3
 }
-"ERROR: a setup, Start or Search window is still in front or in the foreground"
+"ERROR: a setup, Start, Search, console or System Properties window is still in front or in the foreground"
+Show-Windows
 exit 1
