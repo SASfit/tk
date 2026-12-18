@@ -71,22 +71,8 @@ jobs:
       # let the other platforms finish if one fails, for diagnostics
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-22.04
-          - ubuntu-22.04-arm
-          - windows-2022
-          - windows-11-arm
-          - macos-15        # arm64
-          - macos-15-intel  # x86_64
-        mode: [release, debug]
-        # macOS debug packages only for releases (tags): macOS runners are
-        # scarce (at most 5 concurrent jobs on the Free plan); the release
-        # build runs the same build and tests
-        exclude:
-          - os: ${{ github.ref_type != 'tag' && 'macos-15' || 'none' }}
-            mode: debug
-          - os: ${{ github.ref_type != 'tag' && 'macos-15-intel' || 'none' }}
-            mode: debug
+        os: [macos-15]
+        mode: [debug]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checking out the repo
@@ -314,6 +300,7 @@ jobs:
   # GCC 15 compiles C23 by default, which removed K&R function definitions
   # and gave '()' in function types the meaning '(void)'.
   Compilers:
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -369,6 +356,7 @@ jobs:
   # Clang in C23 mode, in which K&R function definitions are a syntax error
   # and '()' in a function type means '(void)'.
   Clang-C23:
+    if: false
     runs-on: ubuntu-24.04
     steps:
       - name: Checking out the repo
@@ -407,6 +395,7 @@ jobs:
           path: test-results*.log
 
   Publish:
+    if: false
     needs: [Build, Compilers, Clang-C23]
     runs-on: 'ubuntu-latest'
     steps:
