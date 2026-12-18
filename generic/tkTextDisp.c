@@ -308,16 +308,6 @@ typedef struct CharInfo {
 #define REPICK_NEEDED		8
 
 /*
- * The following counters keep statistics about redisplay that can be
- * checked to see how clever this code is at reducing redisplays.
- */
-
-static int numRedisplays;	/* Number of calls to DisplayText. */
-static int linesRedrawn;	/* Number of calls to DisplayDLine. */
-static int numCopies;		/* Number of calls to XCopyArea to copy part
-				 * of the screen. */
-
-/*
  * Forward declarations for procedures defined later in this file:
  */
 
@@ -1813,7 +1803,6 @@ DisplayDLine(
 #else
     TkpClipDrawableToRect(display, pixmap, 0, 0, -1, -1);
 #endif /* TK_NO_DOUBLE_BUFFERING */
-    linesRedrawn++;
 }
 
 /*
@@ -2252,7 +2241,6 @@ DisplayText(
 	dInfoPtr->flags &= ~REDRAW_PENDING;
 	goto doScrollbars;
     }
-    numRedisplays++;
     if (tkTextDebug) {
 	Tcl_SetVar2(interp, "tk_textRedraw", (char *) NULL, "",
                 TCL_GLOBAL_ONLY);
@@ -2377,7 +2365,6 @@ DisplayText(
 		0, y - oldY, damageRgn)) {
 	    TextInvalidateRegion(textPtr, damageRgn);
 	}
-	numCopies++;
 	TkDestroyRegion(damageRgn);
     }
 
