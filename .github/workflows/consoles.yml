@@ -1,0 +1,57 @@
+name: consoles-diag
+
+# Temporary (not merged): Windows ARM64 release build, desktop cleanup and
+# full test suite without retry, 8 times in parallel.
+
+on:
+  push:
+    branches: ['diag/minimize-consoles']
+  workflow_dispatch:
+
+env:
+  SKIP_WIN: textWind-13.2 textWind-13.9 winWm-5.1
+
+jobs:
+  Run:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v6
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANGARM64
+          pacboy: |
+            make: diffutils: patch: curl: xz: clang
+      - name: Build
+        shell: msys2 {0}
+        env:
+          BUILD_MODE: release
+          PKG_NAME: tk
+        run: |
+          (cd "$(dirname "$(which clang)")" && ln -s clang gcc && ln -s clang++ g++)
+          sh fetch_tcl.sh > fetch.log 2>&1
+          sh build.sh > build.log 2>&1 || { tail -40 build.log; exit 1; }
+      - name: Clear the desktop
+        timeout-minutes: 5
+        shell: powershell
+        run: ./.github/scripts/clear-desktop.ps1 -WatchLog desktop-watch.log
+      - name: Full test suite, no retry
+        timeout-minutes: 30
+        shell: msys2 {0}
+        run: |
+          rc=0
+          TK_TEST_SKIP="$SKIP_WIN" sh test.sh > tests.log 2>&1 || rc=$?
+          grep -E 'Summary:' tests.log
+          grep -oE '==== [^ ]+ FAILED$' tests.log | sort -u || true
+          echo "raise failures: $(grep -oE '==== raise-[^ ]+ FAILED$' tests.log | sort -u | wc -l)"
+          exit $rc
+      - name: Windows after the tests
+        if: always()
+        shell: powershell
+        run: |
+          Get-Content desktop-watch.log
+          . ./.github/scripts/desktop-common.ps1
+          Show-Windows
