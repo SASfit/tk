@@ -208,7 +208,7 @@ machine that built it. To run `wish` from the build, set `TCL_LIBRARY`, e.g.
 `TCL_LIBRARY=$PWD/tcl-dep/tcl/lib/tcl8.4` (`make test` sets it itself).
 
 `build.sh` configures a static build, installs to `./tk` and packs
-`tk-<tag>_<platform>_<arch>_<mode>.tar.xz`. Environment variables: `CC`
+`tk-<tag>_<platform>_<arch>_<mode>.tar.xz` (debug packages: see below). Environment variables: `CC`
 (default `clang`), `CFLAGS` (appended), `TCL_DIR`, `X11_DIR` (prefix of the
 X11 headers and libraries, default on macOS `/opt/X11` from XQuartz),
 `TK_EXTRA_WARNINGS` (warning flags applied at make time only, e.g.
@@ -219,6 +219,36 @@ configure's test programs fail), `TAG_NAME`.
 (`-Dstrtod=fixstrtod`): this happens when configure's test programs do not
 compile with the compiler (see below), and would otherwise end in a link
 error against a correctly configured Tcl.
+
+### Debug packages
+
+Debug packages (`..._debug.tar.xz`, `--enable-symbols`: `-g`, no
+optimization, libraries with suffix `g`, e.g. `libtk8.4g.a`) also contain
+what a debugger needs besides the libraries:
+
+- `src/`: the Tk sources the debug information refers to (`generic/`,
+  `unix/` or `win/` and `xlib/`, `bitmaps/`), in the layout of the source
+  tree. The debug information contains the absolute paths of the build
+  (in CI: `/home/runner/work/tk/tk`, `/Users/runner/work/tk/tk`,
+  `D:/a/tk/tk`); `src/README-debug.txt` names that directory and how to map
+  it to `src/` (lldb: `settings set target.source-map <build dir> <src>`,
+  gdb: `set substitute-path <build dir> <src>`). Tcl's headers are referred
+  to below `<build dir>/tcl-dep/tcl/src`, which is `tcl/src/` of the Tcl
+  package; Tcl's `.c` files are not part of the Tcl packages.
+- macOS: `bin/wish8.4.dSYM`. On macOS the linker does not copy the debug
+  information into the executable, which only refers to the object files
+  of the build tree (gone after the CI job); `build.sh` collects it with
+  `dsymutil` into the `.dSYM` (including Tcl's from the Tcl debug package),
+  which lldb finds next to `wish8.4` (same UUID, checked by `build.sh`).
+  The static libraries contain their debug information themselves, so a
+  program linked against `libtk8.4g.a` (e.g. SASfit) gets it through its
+  own link and `dsymutil` run. On Linux and Windows the executables contain
+  the debug information.
+
+CI checks the debug packages after the tests: with the build tree's
+sources and object files hidden, gdb (Linux) or lldb (macOS, using the
+`.dSYM`) must show the source lines of a function through the package alone
+(`.github/scripts/check-debug-package.sh`; Windows: files only).
 
 `test.sh` runs the full test suite and fails on any failed test (Tk 8.4's
 `make test` always exits with 0). `TK_TEST_SKIP` skips tests by name,
