@@ -23,7 +23,6 @@
  */
 
 static int captured = 0;		/* 1 if mouse is currently captured. */
-static TkWindow *keyboardWinPtr = NULL; /* Current keyboard grab window. */
 static Tcl_TimerToken mouseTimer;	/* Handle to the latest mouse timer. */
 static int mouseTimerSet = 0;		/* 1 if the mouse timer is active. */
 
@@ -175,7 +174,6 @@ XGrabKeyboard(
     int keyboard_mode,
     Time time)
 {
-    keyboardWinPtr = TkWinGetWinPtr(grab_window);
     return GrabSuccess;
 }
 
@@ -200,7 +198,6 @@ XUngrabKeyboard(
     Display* display,
     Time time)
 {
-    keyboardWinPtr = NULL;
     return Success;
 }
 
