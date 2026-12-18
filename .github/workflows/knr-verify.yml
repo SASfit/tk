@@ -1,0 +1,113 @@
+name: knr-verify
+
+# Temporary (not merged): builds main and this branch on every platform and
+# compares the machine code of all object files (warnings cleanup), see
+# .github/scripts/knr-compare.py; lists the warnings of both builds.
+
+on:
+  push:
+    branches: ['diag/warnings-verify']
+  workflow_dispatch:
+
+jobs:
+  Verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2022, windows-11-arm, macos-15, macos-15-intel]
+        mode: [release, debug]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: after
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: before
+
+      - name: Setup MSYS2 (arm64)
+        if: ${{ matrix.os == 'windows-11-arm' }}
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANGARM64
+          pacboy: |
+            make: diffutils: patch: curl: xz: clang python
+      - name: Setup MSYS2 (x86)
+        if: ${{ matrix.os == 'windows-2022' }}
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          pacboy: |
+            make: diffutils: patch: curl: xz: clang python
+      - name: Install X11 (Linux)
+        if: ${{ startsWith(matrix.os, 'ubuntu') }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libx11-dev
+      - name: Install XQuartz (macOS)
+        if: ${{ startsWith(matrix.os, 'macos') }}
+        run: brew install --cask xquartz
+
+      - name: Build and compare (Windows)
+        if: ${{ startsWith(matrix.os, 'windows') }}
+        shell: msys2 {0}
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+        run: |
+          (cd "$(dirname "$(which clang)")" && ln -sf clang gcc && ln -sf clang++ g++)
+          clang --version
+          for d in before after; do
+            (cd $d && sh fetch_tcl.sh > fetch.log 2>&1 && sh build.sh > build.log 2>&1 && make tktest >> build.log 2>&1) \
+              || { tail -60 $d/build.log; exit 1; }
+            echo "$d: $(ls $d/*.o | wc -l) objects; warnings: $(grep -c 'warning:' $d/build.log)"
+            grep 'warning:' $d/build.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+          done
+          echo "== warnings of the after build:"; grep 'warning:' after/build.log | sort -u || true
+          python after/.github/scripts/knr-compare.py llvm-objdump before after
+
+      - name: C23 build of the converted sources (Windows)
+        if: ${{ startsWith(matrix.os, 'windows') && always() }}
+        continue-on-error: true
+        shell: msys2 {0}
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+          CFLAGS: -std=gnu2x
+        run: |
+          cp -r after c23 && cd c23 && rm -f *.o *.a *.exe wish tktest Makefile config.* && rm -rf tk
+          sh build.sh > build-c23.log 2>&1 || { grep -E 'error:|Error' build-c23.log | head -40; tail -30 build-c23.log; exit 1; }
+          make -k tktest > tktest-c23.log 2>&1 || { grep 'error:' tktest-c23.log | head; exit 1; }
+          echo "C23 build OK: $(grep -c 'warning:' build-c23.log) warnings"
+          grep 'warning:' build-c23.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+
+      - name: Build and compare (Linux, macOS)
+        if: ${{ !startsWith(matrix.os, 'windows') }}
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+          CC: ${{ startsWith(matrix.os, 'ubuntu') && 'clang-15' || 'clang' }}
+          X11_DIR: ${{ startsWith(matrix.os, 'macos') && '/opt/X11' || '' }}
+        run: |
+          $CC --version
+          for d in before after; do
+            (cd $d && sh fetch_tcl.sh > fetch.log 2>&1 && sh build.sh > build.log 2>&1 && make tktest >> build.log 2>&1) \
+              || { tail -60 $d/build.log; exit 1; }
+            echo "$d: $(ls $d/*.o | wc -l) objects; warnings: $(grep -c 'warning:' $d/build.log)"
+            grep 'warning:' $d/build.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
+          done
+          echo "== warnings of the after build:"; grep 'warning:' after/build.log | sort -u || true
+          python3 after/.github/scripts/knr-compare.py objdump before after
+
+      - name: C23 build of the converted sources (Linux, macOS)
+        if: ${{ !startsWith(matrix.os, 'windows') && always() }}
+        continue-on-error: true
+        env:
+          BUILD_MODE: ${{ matrix.mode }}
+          CC: ${{ startsWith(matrix.os, 'ubuntu') && 'clang-15' || 'clang' }}
+          CFLAGS: -std=gnu2x
+          X11_DIR: ${{ startsWith(matrix.os, 'macos') && '/opt/X11' || '' }}
+        run: |
+          cp -r after c23 && cd c23 && rm -f *.o *.a *.exe wish tktest Makefile config.* && rm -rf tk
+          sh build.sh > build-c23.log 2>&1 || { grep -E 'error:|Error' build-c23.log | head -40; tail -30 build-c23.log; exit 1; }
+          make -k tktest > tktest-c23.log 2>&1 || { grep 'error:' tktest-c23.log | head; exit 1; }
+          echo "C23 build OK: $(grep -c 'warning:' build-c23.log) warnings"
+          grep 'warning:' build-c23.log | grep -oE '\[-W[a-z-]+\]' | sort | uniq -c
